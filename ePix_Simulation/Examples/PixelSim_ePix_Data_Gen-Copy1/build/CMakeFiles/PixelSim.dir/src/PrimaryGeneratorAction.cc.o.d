@@ -1,9 +1,9 @@
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o: \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/PrimaryGeneratorAction.cc \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/PrimaryGeneratorAction.cc \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/include/stdc-predef.h \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/PrimaryGeneratorAction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/PrimaryGeneratorAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VUserPrimaryGeneratorAction.hh \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/EventAction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/EventAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UserEventAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/globals.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4ios.hh \
@@ -280,7 +280,7 @@ CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o: \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/parse_numbers.h \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/std_mutex.h \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/unique_lock.h \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/DetectorConstruction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/DetectorConstruction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VUserDetectorConstruction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/globals.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/vector \

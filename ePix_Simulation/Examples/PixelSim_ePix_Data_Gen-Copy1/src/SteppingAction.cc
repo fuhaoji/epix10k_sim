@@ -5,7 +5,6 @@
 #include "G4Step.hh"
 #include "G4Track.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4AnalysisManager.hh"
 
 SteppingAction::SteppingAction(EventAction* eventAction)
     : G4UserSteppingAction(), fEventAction(eventAction) {}
@@ -27,11 +26,11 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
     G4ThreeVector postPos = step->GetPostStepPoint()->GetPosition();
     G4ThreeVector midPos  = 0.5 * (prePos + postPos);
 
-    // Fill the 2D energy deposition histogram directly (no buffering)
-    auto am = G4AnalysisManager::Instance();
-    am->FillH2(0, midPos.x(), midPos.y(), edep / keV);
+    // Fill the 2D energy deposition map directly (no buffering, no
+    // G4AnalysisManager — goes straight into RunAction's in-memory array).
+    fEventAction->FillEdepMap(midPos.x(), midPos.y(), edep / keV);
 
-    // Accumulate event-level totals for H1 histograms
+    // Accumulate event-level totals for QC stats
     G4int parentID = step->GetTrack()->GetParentID();
     fEventAction->AccumulateEdep(edep, parentID);
 }

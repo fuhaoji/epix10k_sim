@@ -54,10 +54,10 @@ RM = /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen
+CMAKE_SOURCE_DIR = /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build
+CMAKE_BINARY_DIR = /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build
 
 #=============================================================================
 # Directory level rules for the build root directory
@@ -85,14 +85,14 @@ clean: CMakeFiles/PixelSim.dir/clean
 CMakeFiles/PixelSim.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Built target PixelSim"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Built target PixelSim"
 .PHONY : CMakeFiles/PixelSim.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/PixelSim.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build/CMakeFiles 8
+	$(CMAKE_COMMAND) -E cmake_progress_start /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles 8
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/PixelSim.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles 0
 .PHONY : CMakeFiles/PixelSim.dir/rule
 
 # Convenience name for target.
@@ -102,7 +102,7 @@ PixelSim: CMakeFiles/PixelSim.dir/rule
 # codegen rule for target.
 CMakeFiles/PixelSim.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Finished codegen for target PixelSim"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Finished codegen for target PixelSim"
 .PHONY : CMakeFiles/PixelSim.dir/codegen
 
 # clean rule for target.

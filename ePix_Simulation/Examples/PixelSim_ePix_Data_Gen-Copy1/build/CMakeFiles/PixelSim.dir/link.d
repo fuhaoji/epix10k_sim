@@ -30,6 +30,13 @@ PixelSim: \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4event.so \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4tracking.so \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4parmodels.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libhdf5.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libcrypto.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libcurl.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/lib/libpthread.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libsz.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libz.so \
+  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/lib/libdl.so \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libQt6Widgets.so.6.11.1 \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libQt6Gui.so.6.11.1 \
   /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libGL.so \
@@ -141,6 +148,20 @@ CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o:
 /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4tracking.so:
 
 /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4parmodels.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libhdf5.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libcrypto.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libcurl.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/lib/libpthread.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libsz.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libz.so:
+
+/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/lib/libdl.so:
 
 /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libQt6Widgets.so.6.11.1:
 

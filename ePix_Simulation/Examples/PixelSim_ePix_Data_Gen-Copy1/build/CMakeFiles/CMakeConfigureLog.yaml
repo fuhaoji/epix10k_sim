@@ -25985,3 +25985,614 @@ events:
         
       exitCode: 2
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Geant4Config.cmake:329 (find_dependency)"
+      - "CMakeLists.txt:5 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-sQm9Ts"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-sQm9Ts"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Modules"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-sQm9Ts'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_32bb5/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_32bb5.dir/build.make CMakeFiles/cmTC_32bb5.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-sQm9Ts'
+        Building C object CMakeFiles/cmTC_32bb5.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_32bb5.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_32bb5
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_32bb5.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_32bb5.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_32bb5.dir/cmake_hdf5_test.c.o -o cmTC_32bb5
+        gmake[1]: *** [CMakeFiles/cmTC_32bb5.dir/build.make:102: cmTC_32bb5] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-sQm9Ts'
+        gmake: *** [Makefile:134: cmTC_32bb5/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_fb2f8/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_fb2f8.dir/build.make CMakeFiles/cmTC_fb2f8.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO'
+        Building C object CMakeFiles/cmTC_fb2f8.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_fb2f8.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_fb2f8
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_fb2f8.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_fb2f8.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_fb2f8.dir/cmake_hdf5_test.c.o -o cmTC_fb2f8
+        gmake[2]: *** [CMakeFiles/cmTC_fb2f8.dir/build.make:102: cmTC_fb2f8] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO'
+        gmake[1]: *** [Makefile:134: cmTC_fb2f8/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-QNxsGO'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_36c49/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_36c49.dir/build.make CMakeFiles/cmTC_36c49.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP'
+        Building C object CMakeFiles/cmTC_36c49.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_36c49.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_36c49
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_36c49.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_36c49.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_36c49.dir/cmake_hdf5_test.c.o -o cmTC_36c49
+        gmake[2]: *** [CMakeFiles/cmTC_36c49.dir/build.make:102: cmTC_36c49] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP'
+        gmake[1]: *** [Makefile:134: cmTC_36c49/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-EnyavP'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_fbd11/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_fbd11.dir/build.make CMakeFiles/cmTC_fbd11.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj'
+        Building C object CMakeFiles/cmTC_fbd11.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_fbd11.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_fbd11
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_fbd11.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_fbd11.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_fbd11.dir/cmake_hdf5_test.c.o -o cmTC_fbd11
+        gmake[2]: *** [CMakeFiles/cmTC_fbd11.dir/build.make:102: cmTC_fbd11] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj'
+        gmake[1]: *** [Makefile:134: cmTC_fbd11/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-LWAqfj'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-XPB0WM"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-XPB0WM"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-XPB0WM'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_bb1ed/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_bb1ed.dir/build.make CMakeFiles/cmTC_bb1ed.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-XPB0WM'
+        Building C object CMakeFiles/cmTC_bb1ed.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_bb1ed.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_bb1ed
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_bb1ed.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_bb1ed.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_bb1ed.dir/cmake_hdf5_test.c.o -o cmTC_bb1ed
+        gmake[1]: *** [CMakeFiles/cmTC_bb1ed.dir/build.make:102: cmTC_bb1ed] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-XPB0WM'
+        gmake: *** [Makefile:134: cmTC_bb1ed/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_53890/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_53890.dir/build.make CMakeFiles/cmTC_53890.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0'
+        Building C object CMakeFiles/cmTC_53890.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_53890.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_53890
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_53890.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_53890.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_53890.dir/cmake_hdf5_test.c.o -o cmTC_53890
+        gmake[2]: *** [CMakeFiles/cmTC_53890.dir/build.make:102: cmTC_53890] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0'
+        gmake[1]: *** [Makefile:134: cmTC_53890/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-ed0ib0'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:7 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a09c1/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_a09c1.dir/build.make CMakeFiles/cmTC_a09c1.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8'
+        Building C object CMakeFiles/cmTC_a09c1.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_a09c1.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_a09c1
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a09c1.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_a09c1.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_a09c1.dir/cmake_hdf5_test.c.o -o cmTC_a09c1
+        gmake[2]: *** [CMakeFiles/cmTC_a09c1.dir/build.make:102: cmTC_a09c1] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8'
+        gmake[1]: *** [Makefile:134: cmTC_a09c1/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-pm8tJ8'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:6 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_cb1c5/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_cb1c5.dir/build.make CMakeFiles/cmTC_cb1c5.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt'
+        Building C object CMakeFiles/cmTC_cb1c5.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_cb1c5.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_cb1c5
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_cb1c5.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_cb1c5.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_cb1c5.dir/cmake_hdf5_test.c.o -o cmTC_cb1c5
+        gmake[2]: *** [CMakeFiles/cmTC_cb1c5.dir/build.make:102: cmTC_cb1c5] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt'
+        gmake[1]: *** [Makefile:134: cmTC_cb1c5/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-jHgcnt'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Geant4Config.cmake:329 (find_dependency)"
+      - "CMakeLists.txt:5 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Modules"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_4ab2a/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_4ab2a.dir/build.make CMakeFiles/cmTC_4ab2a.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq'
+        Building C object CMakeFiles/cmTC_4ab2a.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_4ab2a.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_4ab2a
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4ab2a.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_4ab2a.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_4ab2a.dir/cmake_hdf5_test.c.o -o cmTC_4ab2a
+        gmake[2]: *** [CMakeFiles/cmTC_4ab2a.dir/build.make:102: cmTC_4ab2a] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq'
+        gmake[1]: *** [Makefile:134: cmTC_4ab2a/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-atIgnq'
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5c50b/fast
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k'
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5c50b.dir/build.make CMakeFiles/cmTC_5c50b.dir/build
+        gmake[2]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k'
+        Building C object CMakeFiles/cmTC_5c50b.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_5c50b.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_5c50b
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5c50b.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_5c50b.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_5c50b.dir/cmake_hdf5_test.c.o -o cmTC_5c50b
+        gmake[2]: *** [CMakeFiles/cmTC_5c50b.dir/build.make:102: cmTC_5c50b] Error 1
+        gmake[2]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k'
+        gmake[1]: *** [Makefile:134: cmTC_5c50b/fast] Error 2
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-Pmhq1k'
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Geant4Config.cmake:329 (find_dependency)"
+      - "CMakeLists.txt:5 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-F0X1Zr"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-F0X1Zr"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Modules"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-F0X1Zr'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5f978/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5f978.dir/build.make CMakeFiles/cmTC_5f978.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-F0X1Zr'
+        Building C object CMakeFiles/cmTC_5f978.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_5f978.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_5f978
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5f978.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_5f978.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_5f978.dir/cmake_hdf5_test.c.o -o cmTC_5f978
+        gmake[1]: *** [CMakeFiles/cmTC_5f978.dir/build.make:102: cmTC_5f978] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-F0X1Zr'
+        gmake: *** [Makefile:134: cmTC_5f978/fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-gQojO1"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-gQojO1"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-gQojO1'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ef7ef/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_ef7ef.dir/build.make CMakeFiles/cmTC_ef7ef.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-gQojO1'
+        Building C object CMakeFiles/cmTC_ef7ef.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_ef7ef.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_ef7ef
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ef7ef.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_ef7ef.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_ef7ef.dir/cmake_hdf5_test.c.o -o cmTC_ef7ef
+        gmake[1]: *** [CMakeFiles/cmTC_ef7ef.dir/build.make:102: cmTC_ef7ef] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-gQojO1'
+        gmake: *** [Makefile:134: cmTC_ef7ef/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Geant4Config.cmake:329 (find_dependency)"
+      - "CMakeLists.txt:5 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-9seXnw"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-9seXnw"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Geant4/Modules"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-9seXnw'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_cd6da/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_cd6da.dir/build.make CMakeFiles/cmTC_cd6da.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-9seXnw'
+        Building C object CMakeFiles/cmTC_cd6da.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_cd6da.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_cd6da
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_cd6da.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_cd6da.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_cd6da.dir/cmake_hdf5_test.c.o -o cmTC_cd6da
+        gmake[1]: *** [CMakeFiles/cmTC_cd6da.dir/build.make:102: cmTC_cd6da] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-9seXnw'
+        gmake: *** [Makefile:134: cmTC_cd6da/fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:409 (try_compile)"
+      - "/sdf/home/d/dhruvshr/miniconda3/share/cmake-4.3/Modules/FindHDF5.cmake:785 (_HDF5_test_regular_compiler_C)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-VXM1ET"
+      binary: "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-VXM1ET"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: "-march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib"
+      CMAKE_MODULE_PATH: "/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HDF5_C_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-VXM1ET'
+        
+        Run Build Command(s): /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5e075/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5e075.dir/build.make CMakeFiles/cmTC_5e075.dir/build
+        gmake[1]: Entering directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-VXM1ET'
+        Building C object CMakeFiles/cmTC_5e075.dir/cmake_hdf5_test.c.o
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc   -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -o CMakeFiles/cmTC_5e075.dir/cmake_hdf5_test.c.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/hdf5/cmake_hdf5_test.c
+        Linking C executable cmTC_5e075
+        /sdf/home/d/dhruvshr/miniconda3/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5e075.dir/link.txt --verbose=1
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: CMakeFiles/cmTC_5e075.dir/cmake_hdf5_test.c.o: in function `main':
+        cmake_hdf5_test.c:(.text.startup.main+0x15): undefined reference to `H5check_version'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x1b): undefined reference to `H5open'
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/../libexec/gcc/x86_64-conda-linux-gnu/15.2.0/ld: cmake_hdf5_test.c:(.text.startup.main+0x31): undefined reference to `H5Fcreate'
+        collect2: error: ld returned 1 exit status
+        /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-cc -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include  -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -Wl,-rpath-link,/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib -L/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib  CMakeFiles/cmTC_5e075.dir/cmake_hdf5_test.c.o -o cmTC_5e075
+        gmake[1]: *** [CMakeFiles/cmTC_5e075.dir/build.make:102: cmTC_5e075] Error 1
+        gmake[1]: Leaving directory '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles/CMakeScratch/TryCompile-VXM1ET'
+        gmake: *** [Makefile:134: cmTC_5e075/fast] Error 2
+        
+      exitCode: 2
+...

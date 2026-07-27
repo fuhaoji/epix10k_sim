@@ -1,7 +1,7 @@
 import os
 
 # Target directories to scrape
-TARGET_DIRS = ['/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src', '/sdf/home/d/SULI2026/dhruvshr/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include']
+TARGET_DIRS = ['/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src', '/sdf/home/d/SULI2026/dhruvshr/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include']
 OUTPUT_FILE = 'llm_context.txt'
 
 # Extensions to skip (add or remove as needed)

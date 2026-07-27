@@ -1,9 +1,9 @@
 CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/SteppingAction.cc \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/SteppingAction.cc \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/x86_64-conda-linux-gnu/sysroot/usr/include/stdc-predef.h \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/SteppingAction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/SteppingAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UserSteppingAction.hh \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/EventAction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/EventAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UserEventAction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/globals.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4ios.hh \
@@ -280,7 +280,7 @@ CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/parse_numbers.h \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/std_mutex.h \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/unique_lock.h \
- /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/include/DetectorConstruction.hh \
+ /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/include/DetectorConstruction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VUserDetectorConstruction.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/globals.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/vector \
@@ -421,76 +421,4 @@ CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4Track.icc \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4Step.hh \
  /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4Track.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4SystemOfUnits.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4AnalysisManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4GenericAnalysisManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4ToolsAnalysisManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VAnalysisManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4AnalysisManagerState.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4AnalysisVerbose.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/array \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/compare \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4AnalysisUtilities.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VTBaseHnManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4HnInformation.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4BinScheme.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4Fcn.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/utility \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/stl_relops.h \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VAnalysisManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4HnManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4BaseAnalysisManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/set \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/stl_set.h \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/stl_multiset.h \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4NtupleBookingManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/ntuple_booking \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/cids \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/cid \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/typedefs \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/forit \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4NtupleBookingManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VNtupleManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VFileManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4BaseFileManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4VTHnFileManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4TH1ToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnMessenger.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UImessenger.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UIdirectory.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UIcommand.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4ApplicationState.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4UIparameter.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnToolsManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4THnMessenger.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4Tokenizer.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4TH2ToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4TH3ToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4TP1ToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4TP2ToolsManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h1d \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h1 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/b1 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/base_histo \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/histo_data \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/axes \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/axis \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/eqT \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h2d \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h2 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/b2 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h3d \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/h3 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/b3 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/p1d \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/p1 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/profile_data \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/p2d \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/tools/histo/p2 \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4ToolsAnalysisManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4GenericAnalysisManager.icc \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4GenericFileManager.hh \
- /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4GenericFileManager.icc
+ /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/include/Geant4/G4SystemOfUnits.hh

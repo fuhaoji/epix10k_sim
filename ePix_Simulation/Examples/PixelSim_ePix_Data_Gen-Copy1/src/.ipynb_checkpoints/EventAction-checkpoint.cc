@@ -1,6 +1,5 @@
 #include "EventAction.hh"
 #include "RunAction.hh"
-#include "G4AnalysisManager.hh"
 #include "G4Event.hh"
 #include "G4SystemOfUnits.hh"
 
@@ -31,15 +30,18 @@ void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
     if (parentID == 0) fPrimaryEdep += edep;
 }
 
+void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
+    fRunAction->FillEdepMap(x, y, edepKeV);
+}
+
 void EventAction::EndOfEventAction(const G4Event*) {
     if (fTotalEdep <= 0.) return;  // nothing deposited
 
-    auto am = G4AnalysisManager::Instance();
+    // Ground-truth entry map: one count per primary electron event.
+    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
 
-    // Fill 1D summary histograms
-    am->FillH1(0, fTotalEdep);     // Total edep per event
-    am->FillH1(1, fPrimaryEdep);   // Primary electron edep only
-
-    // Fill entry map for primary (one entry per event)
-    am->FillH2(1, fPrimaryX, fPrimaryY, 1.0);
+    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
+    // 1D histograms — add a similar call here if you want PrimaryEdep
+    // tracked too).
+    fRunAction->AccumulateRunStats(fTotalEdep / keV);
 }

@@ -1,71 +1,269 @@
 # Codebase Structure
 ```
-/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/
+/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/
 src/
-    RunAction.cc
-    PrimaryGeneratorAction.cc
-    EventAction.cc
-    SteppingAction.cc
-    ActionInitialization.cc
     DetectorConstruction.cc
+    EventAction.cc
+    RunAction.cc
+    ActionInitialization.cc
+    PrimaryGeneratorAction.cc
+    SteppingAction.cc
     .ipynb_checkpoints/
-        SteppingAction-checkpoint.cc
-        EventAction-checkpoint.cc
         RunAction-checkpoint.cc
-        DetectorConstruction-checkpoint.cc
+        EventAction-checkpoint.cc
         PrimaryGeneratorAction-checkpoint.cc
         ActionInitialization-checkpoint.cc
+        DetectorConstruction-checkpoint.cc
 ```
 ==================================================
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/RunAction.cc">
-#include "RunAction.hh"
-#include "G4AnalysisManager.hh"
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/DetectorConstruction.cc">
+#include "DetectorConstruction.hh"
+
+#include "G4RunManager.hh"
+#include "G4NistManager.hh"
+#include "G4Box.hh"
+#include "G4LogicalVolume.hh"
+#include "G4PVPlacement.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4Run.hh"
+#include "G4UserLimits.hh"
+#include "G4Region.hh"
+#include "G4RegionStore.hh"
+#include "G4ProductionCuts.hh"
 
-RunAction::RunAction() : G4UserRunAction() {
-    auto am = G4AnalysisManager::Instance();
-    am->SetDefaultFileType("root");
-    am->SetVerboseLevel(1);
+DetectorConstruction::DetectorConstruction() : G4VUserDetectorConstruction() {}
+DetectorConstruction::~DetectorConstruction() {}
 
-    // =============================================
-    // HISTOGRAMS ONLY (minimal output)
-    // =============================================
+G4VPhysicalVolume* DetectorConstruction::Construct() {
+    G4NistManager* nist = G4NistManager::Instance();
 
-    // H1 ID 0: Total energy deposited per event in sensor
-    am->CreateH1("TotalEdep", "Total Edep per Event;E_{dep} [MeV];Counts",
-                 500, 0.0, 1.0 * MeV);
+    // --- Materials ---
+    G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
+    G4Material* myMaterial = nist->FindOrBuildMaterial("G4_Si");
+    G4double expTemperature = 333 * kelvin;
+    G4Material* pixel_mat = new G4Material("HotSi",myMaterial->GetDensity(),myMaterial->GetNumberOfElements(),kStateSolid,expTemperature);
 
-    // H1 ID 1: Energy deposited per primary electron (should show Landau)
-    am->CreateH1("PrimaryEdep", "Primary Electron Edep;E_{dep} [MeV];Counts",
-                 500, 0.0, 1.0 * MeV);
+    // --- World Volume ---
+    G4double world_size = 25.0 * cm;
+    auto solidWorld = new G4Box("World", world_size, world_size, world_size);
+    auto logicWorld = new G4LogicalVolume(solidWorld, world_mat, "World");
+    auto physWorld  = new G4PVPlacement(
+        0, G4ThreeVector(), logicWorld, "World", nullptr, false, 0, true);
 
-    // H2 ID 0: 2D energy deposition map (Edeps per pixel)
-    am->CreateH2("EdepMap", "Energy Deposition Map;X [mm];Y [mm]",
-                 352, -17.6 * mm, 17.6 * mm,
-                 384, -19.2 * mm, 19.2 * mm);
+    // --- Pixel Sensor Module (monolithic Si slab) ---
+    // Full sensor: 352 pixels x 100 um = 35.2 mm in X
+    //              384 pixels x 100 um = 38.4 mm in Y
+    //              Thickness: 450 um (half = 225 um)
+    G4double sensorHalfX = 0.5 * kNPixelsX * kPixelPitchX * um;  // 17.6 mm
+    G4double sensorHalfY = 0.5 * kNPixelsY * kPixelPitchY * um;  // 19.2 mm
+    G4double sensorHalfZ = kPixelHalfZ * um;                      // 225 um
 
-    // H2 ID 1: 2D primary electron entry map (ground truth)
-    am->CreateH2("EntryMap", "Primary Entry Map;X [mm];Y [mm]",
-                 352, -17.6 * mm, 17.6 * mm,
-                 384, -19.2 * mm, 19.2 * mm);
-}
+    auto solidSensor = new G4Box("Sensor", sensorHalfX, sensorHalfY, sensorHalfZ);
+    auto logicSensor = new G4LogicalVolume(solidSensor, pixel_mat, "Sensor");
 
-RunAction::~RunAction() {}
+    // Step limiter: ensure multiple steps per pixel for accurate deposition
+    G4double maxStep = 10.0 * um;
+    logicSensor->SetUserLimits(new G4UserLimits(maxStep));
 
-void RunAction::BeginOfRunAction(const G4Run*) {
-    auto am = G4AnalysisManager::Instance();
-    am->OpenFile();
-}
+    // Region with production cuts
+    auto sensorRegion = new G4Region("SensorRegion");
+    sensorRegion->AddRootLogicalVolume(logicSensor);
+    auto cuts = new G4ProductionCuts();
+    cuts->SetProductionCut(1.0 * um);  // low-energy secondaries
+    sensorRegion->SetProductionCuts(cuts);
 
-void RunAction::EndOfRunAction(const G4Run*) {
-    auto am = G4AnalysisManager::Instance();
-    am->Write();
-    am->CloseFile();
+    // Place sensor at origin (front face at z = -225 um, back face at z = +225 um)
+    new G4PVPlacement(
+        0, G4ThreeVector(0, 0, 0),
+        logicSensor, "Sensor", logicWorld, false, 0, true);
+
+    return physWorld;
 }
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/PrimaryGeneratorAction.cc">
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/EventAction.cc">
+#include "EventAction.hh"
+#include "RunAction.hh"
+#include "G4Event.hh"
+#include "G4SystemOfUnits.hh"
+
+EventAction::EventAction(RunAction* runAction)
+    : G4UserEventAction(),
+      fRunAction(runAction),
+      fTotalEdep(0.), fPrimaryEdep(0.),
+      fPrimaryX(0.), fPrimaryY(0.), fPrimaryZ(0.), fPrimaryE(0.)
+{}
+
+EventAction::~EventAction() {}
+
+void EventAction::BeginOfEventAction(const G4Event*) {
+    fTotalEdep = 0.;
+    fPrimaryEdep = 0.;
+}
+
+void EventAction::SetPrimaryPosition(G4double x, G4double y, G4double z) {
+    fPrimaryX = x; fPrimaryY = y; fPrimaryZ = z;
+}
+
+void EventAction::SetPrimaryEnergy(G4double e) {
+    fPrimaryE = e;
+}
+
+void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
+    fTotalEdep += edep;
+    if (parentID == 0) fPrimaryEdep += edep;
+}
+
+void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
+    fRunAction->FillEdepMap(x, y, edepKeV);
+}
+
+void EventAction::EndOfEventAction(const G4Event*) {
+    if (fTotalEdep <= 0.) return;  // nothing deposited
+
+    // Ground-truth entry map: one count per primary electron event.
+    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
+
+    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
+    // 1D histograms — add a similar call here if you want PrimaryEdep
+    // tracked too).
+    fRunAction->AccumulateRunStats(fTotalEdep / keV);
+}
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/RunAction.cc">
+#include "RunAction.hh"
+
+#include "G4Run.hh"
+
+#include <algorithm>
+#include <cmath>
+
+#include <hdf5.h>
+
+RunAction::RunAction()
+    : G4UserRunAction(), fFileName("sim_output")
+{
+    // Reproduces the old "/analysis/setFileName <name>" macro command so
+    // existing run macros (sparse_sims.sh) don't need to change.
+    fMessenger = std::make_unique<G4GenericMessenger>(
+        this, "/analysis/", "Output file control");
+    fMessenger->DeclareMethod(
+        "setFileName", &RunAction::SetFileName,
+        "Base name for the per-run HDF5 output file (writes <name>.h5)");
+}
+
+RunAction::~RunAction() = default;
+
+G4int RunAction::BinX(G4double x_mm) const {
+    G4int ix = static_cast<G4int>(std::floor((x_mm + kHalfX) / kPitchX));
+    return std::clamp(ix, 0, kNX - 1);
+}
+
+G4int RunAction::BinY(G4double y_mm) const {
+    G4int iy = static_cast<G4int>(std::floor((y_mm + kHalfY) / kPitchY));
+    return std::clamp(iy, 0, kNY - 1);
+}
+
+void RunAction::BeginOfRunAction(const G4Run*) {
+    fEdepMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
+    fEntryMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
+    fRunTotalEdepKeV = 0.;
+    fRunEventCount = 0;
+}
+
+void RunAction::FillEdepMap(G4double x_mm, G4double y_mm, G4double edepKeV) {
+    const G4int ix = BinX(x_mm);
+    const G4int iy = BinY(y_mm);
+    fEdepMap[static_cast<size_t>(ix) * kNY + iy] += static_cast<float>(edepKeV);
+}
+
+void RunAction::FillEntryMap(G4double x_mm, G4double y_mm) {
+    const G4int ix = BinX(x_mm);
+    const G4int iy = BinY(y_mm);
+    fEntryMap[static_cast<size_t>(ix) * kNY + iy] += 1.0f;
+}
+
+void RunAction::AccumulateRunStats(G4double totalEdepKeV) {
+    fRunTotalEdepKeV += totalEdepKeV;
+    fRunEventCount += 1;
+}
+
+void RunAction::WriteHDF5() const {
+    G4String outName = fFileName.empty() ? G4String("sim_output") : fFileName;
+    outName += ".h5";
+
+    const hid_t file = H5Fcreate(outName.c_str(), H5F_ACC_TRUNC,
+                                  H5P_DEFAULT, H5P_DEFAULT);
+    if (file < 0) {
+        G4cerr << "RunAction::WriteHDF5 - failed to create '" << outName
+               << "'" << G4endl;
+        return;
+    }
+
+    const hsize_t dims[2] = { static_cast<hsize_t>(kNX), static_cast<hsize_t>(kNY) };
+
+    auto writeMap = [&](const char* name, const std::vector<float>& data) {
+        const hid_t space = H5Screate_simple(2, dims, nullptr);
+        const hid_t dset  = H5Dcreate2(file, name, H5T_NATIVE_FLOAT, space,
+                                        H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data.data());
+        H5Dclose(dset);
+        H5Sclose(space);
+    };
+
+    // EdepMap: noisy detector-response input (keV per pixel)
+    writeMap("EdepMap", fEdepMap);
+    // EntryMap: clean ground-truth primary-electron entry positions
+    writeMap("EntryMap", fEntryMap);
+
+    // A couple of lightweight scalar attributes for QC / bookkeeping.
+    auto writeScalarAttr = [&](const char* name, hid_t type, const void* value) {
+        const hid_t aspace = H5Screate(H5S_SCALAR);
+        const hid_t attr = H5Acreate2(file, name, type, aspace,
+                                       H5P_DEFAULT, H5P_DEFAULT);
+        H5Awrite(attr, type, value);
+        H5Aclose(attr);
+        H5Sclose(aspace);
+    };
+    writeScalarAttr("n_events", H5T_NATIVE_INT, &fRunEventCount);
+    writeScalarAttr("total_edep_keV", H5T_NATIVE_DOUBLE, &fRunTotalEdepKeV);
+
+    H5Fclose(file);
+}
+
+void RunAction::EndOfRunAction(const G4Run*) {
+    WriteHDF5();
+}
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/ActionInitialization.cc">
+#include "ActionInitialization.hh"
+#include "PrimaryGeneratorAction.hh"
+#include "RunAction.hh"
+#include "EventAction.hh"
+#include "SteppingAction.hh"
+
+ActionInitialization::ActionInitialization() : G4VUserActionInitialization() {}
+ActionInitialization::~ActionInitialization() {}
+
+void ActionInitialization::BuildForMaster() const {
+    SetUserAction(new RunAction);
+}
+
+void ActionInitialization::Build() const {
+    auto runAction   = new RunAction;
+    auto eventAction = new EventAction(runAction);
+
+    SetUserAction(runAction);
+    SetUserAction(eventAction);
+    SetUserAction(new PrimaryGeneratorAction(eventAction));
+    SetUserAction(new SteppingAction(eventAction));
+}
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/PrimaryGeneratorAction.cc">
 #include "PrimaryGeneratorAction.hh"
 #include "EventAction.hh"
 #include "DetectorConstruction.hh"
@@ -112,55 +310,7 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent) {
 }
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/EventAction.cc">
-#include "EventAction.hh"
-#include "RunAction.hh"
-#include "G4AnalysisManager.hh"
-#include "G4Event.hh"
-#include "G4SystemOfUnits.hh"
-
-EventAction::EventAction(RunAction* runAction)
-    : G4UserEventAction(),
-      fRunAction(runAction),
-      fTotalEdep(0.), fPrimaryEdep(0.),
-      fPrimaryX(0.), fPrimaryY(0.), fPrimaryZ(0.), fPrimaryE(0.)
-{}
-
-EventAction::~EventAction() {}
-
-void EventAction::BeginOfEventAction(const G4Event*) {
-    fTotalEdep = 0.;
-    fPrimaryEdep = 0.;
-}
-
-void EventAction::SetPrimaryPosition(G4double x, G4double y, G4double z) {
-    fPrimaryX = x; fPrimaryY = y; fPrimaryZ = z;
-}
-
-void EventAction::SetPrimaryEnergy(G4double e) {
-    fPrimaryE = e;
-}
-
-void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
-    fTotalEdep += edep;
-    if (parentID == 0) fPrimaryEdep += edep;
-}
-
-void EventAction::EndOfEventAction(const G4Event*) {
-    if (fTotalEdep <= 0.) return;  // nothing deposited
-
-    auto am = G4AnalysisManager::Instance();
-
-    // Fill 1D summary histograms
-    am->FillH1(0, fTotalEdep);     // Total edep per event
-    am->FillH1(1, fPrimaryEdep);   // Primary electron edep only
-
-    // Fill entry map for primary (one entry per event)
-    am->FillH2(1, fPrimaryX, fPrimaryY, 1.0);
-}
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/SteppingAction.cc">
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/SteppingAction.cc">
 #include "SteppingAction.hh"
 #include "EventAction.hh"
 #include "DetectorConstruction.hh"
@@ -168,7 +318,6 @@ void EventAction::EndOfEventAction(const G4Event*) {
 #include "G4Step.hh"
 #include "G4Track.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4AnalysisManager.hh"
 
 SteppingAction::SteppingAction(EventAction* eventAction)
     : G4UserSteppingAction(), fEventAction(eventAction) {}
@@ -190,302 +339,176 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
     G4ThreeVector postPos = step->GetPostStepPoint()->GetPosition();
     G4ThreeVector midPos  = 0.5 * (prePos + postPos);
 
-    // Fill the 2D energy deposition histogram directly (no buffering)
-    auto am = G4AnalysisManager::Instance();
-    am->FillH2(0, midPos.x(), midPos.y(), edep / keV);
+    // Fill the 2D energy deposition map directly (no buffering, no
+    // G4AnalysisManager — goes straight into RunAction's in-memory array).
+    fEventAction->FillEdepMap(midPos.x(), midPos.y(), edep / keV);
 
-    // Accumulate event-level totals for H1 histograms
+    // Accumulate event-level totals for QC stats
     G4int parentID = step->GetTrack()->GetParentID();
     fEventAction->AccumulateEdep(edep, parentID);
 }
+
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/ActionInitialization.cc">
-#include "ActionInitialization.hh"
-#include "PrimaryGeneratorAction.hh"
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/RunAction-checkpoint.cc">
 #include "RunAction.hh"
-#include "EventAction.hh"
-#include "SteppingAction.hh"
 
-ActionInitialization::ActionInitialization() : G4VUserActionInitialization() {}
-ActionInitialization::~ActionInitialization() {}
-
-void ActionInitialization::BuildForMaster() const {
-    SetUserAction(new RunAction);
-}
-
-void ActionInitialization::Build() const {
-    auto runAction   = new RunAction;
-    auto eventAction = new EventAction(runAction);
-
-    SetUserAction(runAction);
-    SetUserAction(eventAction);
-    SetUserAction(new PrimaryGeneratorAction(eventAction));
-    SetUserAction(new SteppingAction(eventAction));
-}
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/DetectorConstruction.cc">
-#include "DetectorConstruction.hh"
-
-#include "G4RunManager.hh"
-#include "G4NistManager.hh"
-#include "G4Box.hh"
-#include "G4LogicalVolume.hh"
-#include "G4PVPlacement.hh"
-#include "G4SystemOfUnits.hh"
-#include "G4UserLimits.hh"
-#include "G4Region.hh"
-#include "G4RegionStore.hh"
-#include "G4ProductionCuts.hh"
-
-DetectorConstruction::DetectorConstruction() : G4VUserDetectorConstruction() {}
-DetectorConstruction::~DetectorConstruction() {}
-
-G4VPhysicalVolume* DetectorConstruction::Construct() {
-    G4NistManager* nist = G4NistManager::Instance();
-
-    // --- Materials ---
-    G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* pixel_mat = nist->FindOrBuildMaterial("G4_Si");
-
-    // --- World Volume ---
-    G4double world_size = 25.0 * cm;
-    auto solidWorld = new G4Box("World", world_size, world_size, world_size);
-    auto logicWorld = new G4LogicalVolume(solidWorld, world_mat, "World");
-    auto physWorld  = new G4PVPlacement(
-        0, G4ThreeVector(), logicWorld, "World", nullptr, false, 0, true);
-
-    // --- Pixel Sensor Module (monolithic Si slab) ---
-    // Full sensor: 352 pixels x 100 um = 35.2 mm in X
-    //              384 pixels x 100 um = 38.4 mm in Y
-    //              Thickness: 450 um (half = 225 um)
-    G4double sensorHalfX = 0.5 * kNPixelsX * kPixelPitchX * um;  // 17.6 mm
-    G4double sensorHalfY = 0.5 * kNPixelsY * kPixelPitchY * um;  // 19.2 mm
-    G4double sensorHalfZ = kPixelHalfZ * um;                      // 225 um
-
-    auto solidSensor = new G4Box("Sensor", sensorHalfX, sensorHalfY, sensorHalfZ);
-    auto logicSensor = new G4LogicalVolume(solidSensor, pixel_mat, "Sensor");
-
-    // Step limiter: ensure multiple steps per pixel for accurate deposition
-    G4double maxStep = 10.0 * um;
-    logicSensor->SetUserLimits(new G4UserLimits(maxStep));
-
-    // Region with production cuts
-    auto sensorRegion = new G4Region("SensorRegion");
-    sensorRegion->AddRootLogicalVolume(logicSensor);
-    auto cuts = new G4ProductionCuts();
-    cuts->SetProductionCut(1.0 * um);  // low-energy secondaries
-    sensorRegion->SetProductionCuts(cuts);
-
-    // Place sensor at origin (front face at z = -225 um, back face at z = +225 um)
-    new G4PVPlacement(
-        0, G4ThreeVector(0, 0, 0),
-        logicSensor, "Sensor", logicWorld, false, 0, true);
-
-    return physWorld;
-}
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/SteppingAction-checkpoint.cc">
-#include "SteppingAction.hh"
-#include "EventAction.hh"
-#include "DetectorConstruction.hh"
-
-#include "G4Step.hh"
-#include "G4Track.hh"
-#include "G4SystemOfUnits.hh"
-#include "G4AnalysisManager.hh"
-
-SteppingAction::SteppingAction(EventAction* eventAction)
-    : G4UserSteppingAction(), fEventAction(eventAction) {}
-
-SteppingAction::~SteppingAction() {}
-
-void SteppingAction::UserSteppingAction(const G4Step* step) {
-    // Only record steps inside the sensor volume
-    auto volume = step->GetPreStepPoint()->GetTouchableHandle()->GetVolume();
-    if (!volume) return;
-    if (volume->GetName() != "Sensor") return;
-
-    // Get energy deposit
-    G4double edep = step->GetTotalEnergyDeposit();
-    if (edep <= 0.) return;
-
-    // Compute midpoint position
-    G4ThreeVector prePos  = step->GetPreStepPoint()->GetPosition();
-    G4ThreeVector postPos = step->GetPostStepPoint()->GetPosition();
-    G4ThreeVector midPos  = 0.5 * (prePos + postPos);
-
-    // Fill the 2D energy deposition histogram directly (no buffering)
-    auto am = G4AnalysisManager::Instance();
-    am->FillH2(0, midPos.x(), midPos.y(), edep / keV);
-
-    // Accumulate event-level totals for H1 histograms
-    G4int parentID = step->GetTrack()->GetParentID();
-    fEventAction->AccumulateEdep(edep, parentID);
-}
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/EventAction-checkpoint.cc">
-#include "EventAction.hh"
-#include "RunAction.hh"
-#include "G4AnalysisManager.hh"
-#include "G4Event.hh"
-#include "G4SystemOfUnits.hh"
-
-EventAction::EventAction(RunAction* runAction)
-    : G4UserEventAction(),
-      fRunAction(runAction),
-      fTotalEdep(0.), fPrimaryEdep(0.),
-      fPrimaryX(0.), fPrimaryY(0.), fPrimaryZ(0.), fPrimaryE(0.)
-{}
-
-EventAction::~EventAction() {}
-
-void EventAction::BeginOfEventAction(const G4Event*) {
-    fTotalEdep = 0.;
-    fPrimaryEdep = 0.;
-}
-
-void EventAction::SetPrimaryPosition(G4double x, G4double y, G4double z) {
-    fPrimaryX = x; fPrimaryY = y; fPrimaryZ = z;
-}
-
-void EventAction::SetPrimaryEnergy(G4double e) {
-    fPrimaryE = e;
-}
-
-void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
-    fTotalEdep += edep;
-    if (parentID == 0) fPrimaryEdep += edep;
-}
-
-void EventAction::EndOfEventAction(const G4Event*) {
-    if (fTotalEdep <= 0.) return;  // nothing deposited
-
-    auto am = G4AnalysisManager::Instance();
-
-    // Fill 1D summary histograms
-    am->FillH1(0, fTotalEdep);     // Total edep per event
-    am->FillH1(1, fPrimaryEdep);   // Primary electron edep only
-
-    // Fill entry map for primary (one entry per event)
-    am->FillH2(1, fPrimaryX, fPrimaryY, 1.0);
-}
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/RunAction-checkpoint.cc">
-#include "RunAction.hh"
-#include "G4AnalysisManager.hh"
-#include "G4SystemOfUnits.hh"
 #include "G4Run.hh"
 
-RunAction::RunAction() : G4UserRunAction() {
-    auto am = G4AnalysisManager::Instance();
-    am->SetDefaultFileType("root");
-    am->SetVerboseLevel(1);
+#include <algorithm>
+#include <cmath>
 
-    // =============================================
-    // HISTOGRAMS ONLY (minimal output)
-    // =============================================
+#include <hdf5.h>
 
-    // H1 ID 0: Total energy deposited per event in sensor
-    am->CreateH1("TotalEdep", "Total Edep per Event;E_{dep} [MeV];Counts",
-                 500, 0.0, 1.0 * MeV);
-
-    // H1 ID 1: Energy deposited per primary electron (should show Landau)
-    am->CreateH1("PrimaryEdep", "Primary Electron Edep;E_{dep} [MeV];Counts",
-                 500, 0.0, 1.0 * MeV);
-
-    // H2 ID 0: 2D energy deposition map (Edeps per pixel)
-    am->CreateH2("EdepMap", "Energy Deposition Map;X [mm];Y [mm]",
-                 352, -17.6 * mm, 17.6 * mm,
-                 384, -19.2 * mm, 19.2 * mm);
-
-    // H2 ID 1: 2D primary electron entry map (ground truth)
-    am->CreateH2("EntryMap", "Primary Entry Map;X [mm];Y [mm]",
-                 352, -17.6 * mm, 17.6 * mm,
-                 384, -19.2 * mm, 19.2 * mm);
+RunAction::RunAction()
+    : G4UserRunAction(), fFileName("sim_output")
+{
+    // Reproduces the old "/analysis/setFileName <name>" macro command so
+    // existing run macros (sparse_sims.sh) don't need to change.
+    fMessenger = std::make_unique<G4GenericMessenger>(
+        this, "/analysis/", "Output file control");
+    fMessenger->DeclareMethod(
+        "setFileName", &RunAction::SetFileName,
+        "Base name for the per-run HDF5 output file (writes <name>.h5)");
 }
 
-RunAction::~RunAction() {}
+RunAction::~RunAction() = default;
+
+G4int RunAction::BinX(G4double x_mm) const {
+    G4int ix = static_cast<G4int>(std::floor((x_mm + kHalfX) / kPitchX));
+    return std::clamp(ix, 0, kNX - 1);
+}
+
+G4int RunAction::BinY(G4double y_mm) const {
+    G4int iy = static_cast<G4int>(std::floor((y_mm + kHalfY) / kPitchY));
+    return std::clamp(iy, 0, kNY - 1);
+}
 
 void RunAction::BeginOfRunAction(const G4Run*) {
-    auto am = G4AnalysisManager::Instance();
-    am->OpenFile();
+    fEdepMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
+    fEntryMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
+    fRunTotalEdepKeV = 0.;
+    fRunEventCount = 0;
+}
+
+void RunAction::FillEdepMap(G4double x_mm, G4double y_mm, G4double edepKeV) {
+    const G4int ix = BinX(x_mm);
+    const G4int iy = BinY(y_mm);
+    fEdepMap[static_cast<size_t>(ix) * kNY + iy] += static_cast<float>(edepKeV);
+}
+
+void RunAction::FillEntryMap(G4double x_mm, G4double y_mm) {
+    const G4int ix = BinX(x_mm);
+    const G4int iy = BinY(y_mm);
+    fEntryMap[static_cast<size_t>(ix) * kNY + iy] += 1.0f;
+}
+
+void RunAction::AccumulateRunStats(G4double totalEdepKeV) {
+    fRunTotalEdepKeV += totalEdepKeV;
+    fRunEventCount += 1;
+}
+
+void RunAction::WriteHDF5() const {
+    G4String outName = fFileName.empty() ? G4String("sim_output") : fFileName;
+    outName += ".h5";
+
+    const hid_t file = H5Fcreate(outName.c_str(), H5F_ACC_TRUNC,
+                                  H5P_DEFAULT, H5P_DEFAULT);
+    if (file < 0) {
+        G4cerr << "RunAction::WriteHDF5 - failed to create '" << outName
+               << "'" << G4endl;
+        return;
+    }
+
+    const hsize_t dims[2] = { static_cast<hsize_t>(kNX), static_cast<hsize_t>(kNY) };
+
+    auto writeMap = [&](const char* name, const std::vector<float>& data) {
+        const hid_t space = H5Screate_simple(2, dims, nullptr);
+        const hid_t dset  = H5Dcreate2(file, name, H5T_NATIVE_FLOAT, space,
+                                        H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data.data());
+        H5Dclose(dset);
+        H5Sclose(space);
+    };
+
+    // EdepMap: noisy detector-response input (keV per pixel)
+    writeMap("EdepMap", fEdepMap);
+    // EntryMap: clean ground-truth primary-electron entry positions
+    writeMap("EntryMap", fEntryMap);
+
+    // A couple of lightweight scalar attributes for QC / bookkeeping.
+    auto writeScalarAttr = [&](const char* name, hid_t type, const void* value) {
+        const hid_t aspace = H5Screate(H5S_SCALAR);
+        const hid_t attr = H5Acreate2(file, name, type, aspace,
+                                       H5P_DEFAULT, H5P_DEFAULT);
+        H5Awrite(attr, type, value);
+        H5Aclose(attr);
+        H5Sclose(aspace);
+    };
+    writeScalarAttr("n_events", H5T_NATIVE_INT, &fRunEventCount);
+    writeScalarAttr("total_edep_keV", H5T_NATIVE_DOUBLE, &fRunTotalEdepKeV);
+
+    H5Fclose(file);
 }
 
 void RunAction::EndOfRunAction(const G4Run*) {
-    auto am = G4AnalysisManager::Instance();
-    am->Write();
-    am->CloseFile();
+    WriteHDF5();
 }
+
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/DetectorConstruction-checkpoint.cc">
-#include "DetectorConstruction.hh"
-
-#include "G4RunManager.hh"
-#include "G4NistManager.hh"
-#include "G4Box.hh"
-#include "G4LogicalVolume.hh"
-#include "G4PVPlacement.hh"
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/EventAction-checkpoint.cc">
+#include "EventAction.hh"
+#include "RunAction.hh"
+#include "G4Event.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4UserLimits.hh"
-#include "G4Region.hh"
-#include "G4RegionStore.hh"
-#include "G4ProductionCuts.hh"
 
-DetectorConstruction::DetectorConstruction() : G4VUserDetectorConstruction() {}
-DetectorConstruction::~DetectorConstruction() {}
+EventAction::EventAction(RunAction* runAction)
+    : G4UserEventAction(),
+      fRunAction(runAction),
+      fTotalEdep(0.), fPrimaryEdep(0.),
+      fPrimaryX(0.), fPrimaryY(0.), fPrimaryZ(0.), fPrimaryE(0.)
+{}
 
-G4VPhysicalVolume* DetectorConstruction::Construct() {
-    G4NistManager* nist = G4NistManager::Instance();
+EventAction::~EventAction() {}
 
-    // --- Materials ---
-    G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* pixel_mat = nist->FindOrBuildMaterial("G4_Si");
-
-    // --- World Volume ---
-    G4double world_size = 25.0 * cm;
-    auto solidWorld = new G4Box("World", world_size, world_size, world_size);
-    auto logicWorld = new G4LogicalVolume(solidWorld, world_mat, "World");
-    auto physWorld  = new G4PVPlacement(
-        0, G4ThreeVector(), logicWorld, "World", nullptr, false, 0, true);
-
-    // --- Pixel Sensor Module (monolithic Si slab) ---
-    // Full sensor: 352 pixels x 100 um = 35.2 mm in X
-    //              384 pixels x 100 um = 38.4 mm in Y
-    //              Thickness: 450 um (half = 225 um)
-    G4double sensorHalfX = 0.5 * kNPixelsX * kPixelPitchX * um;  // 17.6 mm
-    G4double sensorHalfY = 0.5 * kNPixelsY * kPixelPitchY * um;  // 19.2 mm
-    G4double sensorHalfZ = kPixelHalfZ * um;                      // 225 um
-
-    auto solidSensor = new G4Box("Sensor", sensorHalfX, sensorHalfY, sensorHalfZ);
-    auto logicSensor = new G4LogicalVolume(solidSensor, pixel_mat, "Sensor");
-
-    // Step limiter: ensure multiple steps per pixel for accurate deposition
-    G4double maxStep = 10.0 * um;
-    logicSensor->SetUserLimits(new G4UserLimits(maxStep));
-
-    // Region with production cuts
-    auto sensorRegion = new G4Region("SensorRegion");
-    sensorRegion->AddRootLogicalVolume(logicSensor);
-    auto cuts = new G4ProductionCuts();
-    cuts->SetProductionCut(1.0 * um);  // low-energy secondaries
-    sensorRegion->SetProductionCuts(cuts);
-
-    // Place sensor at origin (front face at z = -225 um, back face at z = +225 um)
-    new G4PVPlacement(
-        0, G4ThreeVector(0, 0, 0),
-        logicSensor, "Sensor", logicWorld, false, 0, true);
-
-    return physWorld;
+void EventAction::BeginOfEventAction(const G4Event*) {
+    fTotalEdep = 0.;
+    fPrimaryEdep = 0.;
 }
+
+void EventAction::SetPrimaryPosition(G4double x, G4double y, G4double z) {
+    fPrimaryX = x; fPrimaryY = y; fPrimaryZ = z;
+}
+
+void EventAction::SetPrimaryEnergy(G4double e) {
+    fPrimaryE = e;
+}
+
+void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
+    fTotalEdep += edep;
+    if (parentID == 0) fPrimaryEdep += edep;
+}
+
+void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
+    fRunAction->FillEdepMap(x, y, edepKeV);
+}
+
+void EventAction::EndOfEventAction(const G4Event*) {
+    if (fTotalEdep <= 0.) return;  // nothing deposited
+
+    // Ground-truth entry map: one count per primary electron event.
+    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
+
+    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
+    // 1D histograms — add a similar call here if you want PrimaryEdep
+    // tracked too).
+    fRunAction->AccumulateRunStats(fTotalEdep / keV);
+}
+
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/PrimaryGeneratorAction-checkpoint.cc">
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/PrimaryGeneratorAction-checkpoint.cc">
 #include "PrimaryGeneratorAction.hh"
 #include "EventAction.hh"
 #include "DetectorConstruction.hh"
@@ -532,7 +555,7 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent) {
 }
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/src/.ipynb_checkpoints/ActionInitialization-checkpoint.cc">
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/ActionInitialization-checkpoint.cc">
 #include "ActionInitialization.hh"
 #include "PrimaryGeneratorAction.hh"
 #include "RunAction.hh"
@@ -554,6 +577,70 @@ void ActionInitialization::Build() const {
     SetUserAction(eventAction);
     SetUserAction(new PrimaryGeneratorAction(eventAction));
     SetUserAction(new SteppingAction(eventAction));
+}
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/DetectorConstruction-checkpoint.cc">
+#include "DetectorConstruction.hh"
+
+#include "G4RunManager.hh"
+#include "G4NistManager.hh"
+#include "G4Box.hh"
+#include "G4LogicalVolume.hh"
+#include "G4PVPlacement.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4UserLimits.hh"
+#include "G4Region.hh"
+#include "G4RegionStore.hh"
+#include "G4ProductionCuts.hh"
+
+DetectorConstruction::DetectorConstruction() : G4VUserDetectorConstruction() {}
+DetectorConstruction::~DetectorConstruction() {}
+
+G4VPhysicalVolume* DetectorConstruction::Construct() {
+    G4NistManager* nist = G4NistManager::Instance();
+
+    // --- Materials ---
+    G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
+    G4Material* myMaterial = nist->FindOrBuildMaterial("G4_Si");
+    G4double expTemperature = 333 * kelvin;
+    G4Material* pixel_mat = new G4Material("HotSi",myMaterial->GetDensity(),myMaterial->GetNumberOfElements(),kStateSolid,expTemperature);
+
+    // --- World Volume ---
+    G4double world_size = 25.0 * cm;
+    auto solidWorld = new G4Box("World", world_size, world_size, world_size);
+    auto logicWorld = new G4LogicalVolume(solidWorld, world_mat, "World");
+    auto physWorld  = new G4PVPlacement(
+        0, G4ThreeVector(), logicWorld, "World", nullptr, false, 0, true);
+
+    // --- Pixel Sensor Module (monolithic Si slab) ---
+    // Full sensor: 352 pixels x 100 um = 35.2 mm in X
+    //              384 pixels x 100 um = 38.4 mm in Y
+    //              Thickness: 450 um (half = 225 um)
+    G4double sensorHalfX = 0.5 * kNPixelsX * kPixelPitchX * um;  // 17.6 mm
+    G4double sensorHalfY = 0.5 * kNPixelsY * kPixelPitchY * um;  // 19.2 mm
+    G4double sensorHalfZ = kPixelHalfZ * um;                      // 225 um
+
+    auto solidSensor = new G4Box("Sensor", sensorHalfX, sensorHalfY, sensorHalfZ);
+    auto logicSensor = new G4LogicalVolume(solidSensor, pixel_mat, "Sensor");
+
+    // Step limiter: ensure multiple steps per pixel for accurate deposition
+    G4double maxStep = 10.0 * um;
+    logicSensor->SetUserLimits(new G4UserLimits(maxStep));
+
+    // Region with production cuts
+    auto sensorRegion = new G4Region("SensorRegion");
+    sensorRegion->AddRootLogicalVolume(logicSensor);
+    auto cuts = new G4ProductionCuts();
+    cuts->SetProductionCut(1.0 * um);  // low-energy secondaries
+    sensorRegion->SetProductionCuts(cuts);
+
+    // Place sensor at origin (front face at z = -225 um, back face at z = +225 um)
+    new G4PVPlacement(
+        0, G4ThreeVector(0, 0, 0),
+        logicSensor, "Sensor", logicWorld, false, 0, true);
+
+    return physWorld;
 }
 </file>
 
