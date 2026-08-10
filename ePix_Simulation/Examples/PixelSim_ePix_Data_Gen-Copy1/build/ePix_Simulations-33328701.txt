@@ -1,0 +1,24 @@
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33328701.16
+srun: Step created for StepId=33328701.17
+srun: Step created for StepId=33328701.18
+srun: Step created for StepId=33328701.19
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)

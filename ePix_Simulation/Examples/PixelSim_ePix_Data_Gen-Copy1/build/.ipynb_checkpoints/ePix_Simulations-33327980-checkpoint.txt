@@ -1,0 +1,28 @@
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33327980.16
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33327980.17
+srun: Step created for StepId=33327980.18
+srun: Step created for StepId=33327980.19
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+Traceback (most recent call last):
+  File "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/../merge_h5.py", line 20, in <module>
+    import h5py
+ModuleNotFoundError: No module named 'h5py'

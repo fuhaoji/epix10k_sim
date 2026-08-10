@@ -1,0 +1,61 @@
+srun: error: sdfmilan270: task 0: Segmentation fault
+srun: error: sdfmilan270: task 0: Segmentation fault
+srun: error: sdfmilan270: task 0: Segmentation fault
+srun: error: sdfmilan270: task 0: Segmentation fault
+srun: Step created for StepId=33325910.20
+srun: Step created for StepId=33325910.21
+srun: Step created for StepId=33325910.22
+srun: Step created for StepId=33325910.23
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33325910.24
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33325910.25
+srun: Step created for StepId=33325910.26
+srun: Step created for StepId=33325910.27
+srun: Step created for StepId=33325910.28
+srun: Step created for StepId=33325910.29
+srun: Step created for StepId=33325910.30
+srun: Step created for StepId=33325910.31
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33325910.32
+srun: Step created for StepId=33325910.33
+srun: Step created for StepId=33325910.34
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33325910.35
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33325910.36
+srun: Step created for StepId=33325910.37
+srun: Step created for StepId=33325910.38
+srun: Step created for StepId=33325910.39
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+python3: can't open file '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen/build/../merge_h5.py': [Errno 2] No such file or directory
