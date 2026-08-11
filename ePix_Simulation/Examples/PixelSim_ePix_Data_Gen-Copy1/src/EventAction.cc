@@ -1,5 +1,6 @@
 #include "EventAction.hh"
 #include "RunAction.hh"
+
 #include "G4Event.hh"
 #include "G4SystemOfUnits.hh"
 
@@ -30,18 +31,14 @@ void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
     if (parentID == 0) fPrimaryEdep += edep;
 }
 
-void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
-    fRunAction->FillEdepMap(x, y, edepKeV);
+void EventAction::AddEdepHit(G4double x, G4double y, G4double edep) {
+    fRunAction->AddEdep(x, y, edep / keV);
 }
 
 void EventAction::EndOfEventAction(const G4Event*) {
-    if (fTotalEdep <= 0.) return;  // nothing deposited
+    if (fTotalEdep <= 0.) return;  // no signal -> no ground-truth hit
 
-    // Ground-truth entry map: one count per primary electron event.
-    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
-
-    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
-    // 1D histograms — add a similar call here if you want PrimaryEdep
-    // tracked too).
-    fRunAction->AccumulateRunStats(fTotalEdep / keV);
+    // One entry per primary that actually deposited energy.
+    fRunAction->AddEntry(fPrimaryX, fPrimaryY,
+                         fTotalEdep / keV, fPrimaryEdep / keV);
 }

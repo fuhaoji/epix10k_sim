@@ -5,8 +5,12 @@ OUTPUT_DIR="../outputs"
 N_RUNS=20
 
 # --- Configurable electron range ---
-ELECS_MIN=8000
-ELECS_MAX=14000
+#ELECS_MIN=8000
+#ELECS_MAX=14000
+#ELECS_STEP=2000
+
+ELECS_MIN=1000
+ELECS_MAX=2000
 ELECS_STEP=2000
 
 mkdir -p "${OUTPUT_DIR}"
@@ -26,11 +30,11 @@ echo "============================================="
 for ELECS in $(seq ${ELECS_MIN} ${ELECS_STEP} ${ELECS_MAX}); do
     for i in $(seq 1 ${N_RUNS}); do
         RUN_MACRO="./macros/run_${ELECS}_e-_${i}.mac"
-        OUTPUT_NAME="sim_${ELECS}_e-_run_$(printf "%03d" ${i})"
+        OUTPUT_NAME="sim_10um-${ELECS}_e-_run_$(printf "%03d" ${i})"
 
         cat > "${RUN_MACRO}" << EOF
 /run/initialize
-/run/setCut 1 um
+/run/setCut 10 um
 /analysis/setFileName ${OUTPUT_DIR}/${OUTPUT_NAME}
 /run/beamOn ${ELECS}
 EOF

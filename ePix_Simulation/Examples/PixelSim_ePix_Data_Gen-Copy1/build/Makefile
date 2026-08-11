@@ -225,6 +225,30 @@ src/EventAction.cc.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/src/EventAction.cc.s
 .PHONY : src/EventAction.cc.s
 
+src/H5ShotWriter.o: src/H5ShotWriter.cc.o
+.PHONY : src/H5ShotWriter.o
+
+# target to build an object file
+src/H5ShotWriter.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o
+.PHONY : src/H5ShotWriter.cc.o
+
+src/H5ShotWriter.i: src/H5ShotWriter.cc.i
+.PHONY : src/H5ShotWriter.i
+
+# target to preprocess a source file
+src/H5ShotWriter.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.i
+.PHONY : src/H5ShotWriter.cc.i
+
+src/H5ShotWriter.s: src/H5ShotWriter.cc.s
+.PHONY : src/H5ShotWriter.s
+
+# target to generate assembly for a file
+src/H5ShotWriter.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/PixelSim.dir/build.make CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.s
+.PHONY : src/H5ShotWriter.cc.s
+
 src/PrimaryGeneratorAction.o: src/PrimaryGeneratorAction.cc.o
 .PHONY : src/PrimaryGeneratorAction.o
 
@@ -318,6 +342,9 @@ help:
 	@echo "... src/EventAction.o"
 	@echo "... src/EventAction.i"
 	@echo "... src/EventAction.s"
+	@echo "... src/H5ShotWriter.o"
+	@echo "... src/H5ShotWriter.i"
+	@echo "... src/H5ShotWriter.s"
 	@echo "... src/PrimaryGeneratorAction.o"
 	@echo "... src/PrimaryGeneratorAction.i"
 	@echo "... src/PrimaryGeneratorAction.s"

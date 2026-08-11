@@ -1,0 +1,34 @@
+# Codebase Structure
+```
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+```
+============================================================
+
+
+####################
+# DIRECTORY: src
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+
+
+
+####################
+# DIRECTORY: include
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+
+
+
+####################
+# DIRECTORY: outputs
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+

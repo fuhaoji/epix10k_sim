@@ -6,6 +6,7 @@ PixelSim: \
   CMakeFiles/PixelSim.dir/src/ActionInitialization.cc.o \
   CMakeFiles/PixelSim.dir/src/DetectorConstruction.cc.o \
   CMakeFiles/PixelSim.dir/src/EventAction.cc.o \
+  CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o \
   CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o \
   CMakeFiles/PixelSim.dir/src/RunAction.cc.o \
   CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o \
@@ -100,6 +101,8 @@ CMakeFiles/PixelSim.dir/src/ActionInitialization.cc.o:
 CMakeFiles/PixelSim.dir/src/DetectorConstruction.cc.o:
 
 CMakeFiles/PixelSim.dir/src/EventAction.cc.o:
+
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o:
 
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o:
 
