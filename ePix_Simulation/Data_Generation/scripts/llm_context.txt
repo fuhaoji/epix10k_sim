@@ -1,0 +1,2776 @@
+# Codebase Structure
+```
+/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/
+    merge_epix_shots.slurm
+    check_resources.sh
+    run_config.sh
+    make_manifest.py
+    submit_sims.slurm
+    merge_shots.py
+    write_macro.py
+    llm_context.txt
+    write.py
+    .ipynb_checkpoints/
+        llm_context-checkpoint.txt
+        make_manifest-checkpoint.py
+        run_config-checkpoint.sh
+        merge_shots-checkpoint.py
+        check_resources-checkpoint.sh
+        submit_sims-checkpoint.slurm
+        write_macro-checkpoint.py
+        write-checkpoint.py
+        merge_epix_shots-checkpoint.slurm
+```
+============================================================
+
+
+####################
+# DIRECTORY: scripts
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts
+####################
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_epix_shots.slurm">
+#!/bin/bash
+#------------------------------------------------------------
+# SLURM batch script — merge ePix simulation shots (copy mode)
+#------------------------------------------------------------
+#SBATCH --job-name=merge_epix_shots
+#SBATCH --account=lcls:ued1015999          # S3DF account / repo
+#SBATCH --partition=milano                 # CPU partition at S3DF
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4                  # h5py/gzip can use a few threads
+#SBATCH --mem=64G                          # headroom for HDF5 chunk buffering
+#SBATCH --time=24:00:00                    # 24 h wall-clock; adjust if needed
+#SBATCH --output=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.out
+#SBATCH --error=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.err
+
+# ── Paths ────────────────────────────────────────────────────
+SHOTS_DIR=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs/08052026-dense/shots/
+OUTPUT_FILE=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/data/epix_sim_dataset_08052026-dense.h5
+SCRIPT=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_shots.py
+
+# ── Safety checks ────────────────────────────────────────────
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+mkdir -p "$(dirname "${SBATCH_OUTPUT:-/dev/null}")"   # create logs dir
+
+echo "=============================="
+echo "Job ID      : $SLURM_JOB_ID"
+echo "Node        : $SLURMD_NODENAME"
+echo "Start time  : $(date)"
+echo "Shots dir   : $SHOTS_DIR"
+echo "Output file : $OUTPUT_FILE"
+echo "=============================="
+
+# ── Run ──────────────────────────────────────────────────────
+/sdf/home/d/dhruvshr/miniconda3/bin/python "$SCRIPT" \
+    --inputs  "$SHOTS_DIR" \
+    --output  "$OUTPUT_FILE" \
+    --mode    copy
+
+EXIT_CODE=$?
+echo "=============================="
+echo "End time  : $(date)"
+echo "Exit code : $EXIT_CODE"
+echo "=============================="
+exit $EXIT_CODE
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/check_resources.sh">
+#!/bin/bash
+# Print everything you need to size a submission on S3DF. Run on an
+# interactive node (sdfiana*/sdflogin*), not in a batch job.
+#
+#   ./check_resources.sh [partition]
+
+PART="${1:-milano}"
+
+hr() { printf '\n\033[1m== %s ==\033[0m\n' "$1"; }
+
+hr "Accounts (repos) you can charge, and their QOS"
+# The 'account' column is what goes in --account. Anything other than the bare
+# facility name (lcls:default) is a real repo with an allocation behind it.
+sacctmgr -n show associations user="$USER" \
+    format=Cluster,Account,Partition,QOS%40,GrpTRES%30,MaxJobs,MaxSubmit -p \
+    2>/dev/null | sed 's/|/  /g'
+
+hr "QOS definitions (priority, per-user caps, preemption behaviour)"
+sacctmgr -n show qos \
+    format=Name%16,Priority,Preempt%20,PreemptMode%12,Flags%20,MaxTRESPU%28,MaxJobsPU \
+    2>/dev/null | grep -Ei 'name|normal|preempt|scaveng' || \
+sacctmgr show qos format=Name%16,Priority,Preempt%20,Flags%20,MaxTRESPU%28
+
+hr "Partition $PART: size and what is free right now"
+# %C is allocated/idle/other/total CPUs -- the 'idle' number is roughly what
+# a preemptable job can absorb immediately.
+sinfo -p "$PART" -o "%20P %6a %10l %6D %6t %20C %10m"
+echo
+echo -n "total nodes/cores in $PART: "
+sinfo -h -p "$PART" -o "%D %c" | awk '{n+=$1; c+=$1*$2} END {print n" nodes, "c" cores"}'
+
+hr "How much of $PART is idle vs. running preemptable work"
+squeue -h -p "$PART" -t R -o "%C %q" | \
+    awk '{tot+=$1; if ($2 ~ /preempt|scaveng/) pre+=$1}
+         END {printf "running: %d cores total, %d of them preemptable\n", tot, pre}'
+
+hr "What YOU are currently using"
+squeue -h -u "$USER" -t R -o "%C" | \
+    awk '{n++; c+=$1} END {printf "%d running jobs, %d cores\n", n+0, c+0}'
+squeue -h -u "$USER" -t PD -o "%i" | wc -l | xargs echo "pending jobs:"
+
+hr "Scheduler limits that cap array size"
+scontrol show config | grep -E "MaxArraySize|MaxJobCount|MaxSubmitJobs|DefMemPerCPU|SchedulerParameters" \
+    | sed 's/^/  /'
+
+hr "OS_VER constraint cost, if you are using it"
+sinfo -h -p "$PART" -o "%D %f" | tr ',' '\n' | grep -c "OS_VER:8.6" \
+    | xargs echo "  node groups advertising OS_VER:8.6:"
+echo "  (compare against the node count above; a constraint that matches few"
+echo "   nodes will throttle a large array badly)"
+
+hr "Fair-share standing (low usage -> higher priority)"
+sshare -U -u "$USER" 2>/dev/null | head -20
+
+hr "Storage headroom for the output"
+for D in "${OUTPUT_DIR:-$PWD}" "/sdf/data" "$HOME"; do
+    [ -d "$D" ] && df -h "$D" 2>/dev/null | tail -1 | awk -v d="$D" '{print "  "d": "$4" free of "$2}'
+done
+command -v lfs >/dev/null && lfs quota -h -u "$USER" /sdf/data 2>/dev/null
+
+cat <<'NOTE'
+
+== Reading this ==
+* Compute allocation quotas live in Coact (https://coact.slac.stanford.edu),
+  not in Slurm -- that is where you see how much of your repo's allocation is
+  left. `sacctmgr` shows the caps, Coact shows the burn-down.
+* Three stances exist per repo: reservation, allocation (--account
+  lcls:<repo>, no --qos), and preemptable (--qos preemptable). The bare
+  lcls / lcls:default account is preemptable-only.
+* Idle cores in the %C column are what a preemptable array can pick up
+  immediately. Submitting more array tasks than that is still fine -- they
+  queue and backfill as capacity frees up.
+NOTE
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/run_config.sh">
+#!/bin/bash
+# Run one config: claim it, generate its macro (skipping shots already
+# written), launch PixelSim, release the claim.
+#
+#   ./run_config.sh <config_id>
+#
+# Exit codes:
+#   0  did the work, or nothing to do, or another worker owns it
+#   >0 PixelSim itself failed
+#
+# The claim is an atomically-created lock directory next to the output file.
+# It exists so that overlapping submissions -- two arrays, or a resubmit while
+# the previous array is still draining -- can never have two processes
+# appending to the same .h5 at once. That would corrupt the file.
+#
+# Environment (all optional):
+#   PROJECT_DIR     path containing build/ and outputs/
+#   META_DIR        directory with configs.csv + dataset_meta.json
+#   SHOT_DIR        where per-config .h5 files land
+#   LOCK_STALE_MIN  age (minutes) at which a lock with no live job is reaped
+
+set -euo pipefail
+
+CONFIG_ID="${1:?usage: run_config.sh <config_id>}"
+
+SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+LOCK_STALE_MIN="${LOCK_STALE_MIN:-360}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+PADDED=$(printf "%06d" "${CONFIG_ID}")
+OUT_H5="${SHOT_DIR}/config_${PADDED}.h5"
+MACRO="${MACRO_DIR}/config_${PADDED}.mac"
+LOCK="${SHOT_DIR}/config_${PADDED}.lock"
+
+mkdir -p "${SHOT_DIR}" "${MACRO_DIR}"
+
+# --- claim -----------------------------------------------------------------
+# mkdir is atomic on POSIX and on Lustre, so exactly one worker wins.
+claim() {
+    if mkdir "${LOCK}" 2>/dev/null; then
+        printf '%s\n%s\n%s\n' "${SLURM_JOB_ID:-$$}" "$(hostname)" "$(date -Is)" \
+            > "${LOCK}/owner"
+        return 0
+    fi
+    return 1
+}
+
+if ! claim; then
+    # Is the holder still alive? A preempted job leaves its lock behind.
+    #
+    # Reap ONLY on positive evidence that the owner is gone. An inconclusive
+    # check (squeue missing, unreadable owner file, squeue erroring) must fall
+    # through to "assume alive" -- guessing the other way lets two processes
+    # append to the same .h5 and corrupts it.
+    OWNER=$(head -1 "${LOCK}/owner" 2>/dev/null || echo "")
+    OWNER_CONFIRMED_GONE=0
+    if [ -n "${OWNER}" ] && command -v squeue >/dev/null 2>&1; then
+        if ALIVE=$(squeue -h -j "${OWNER%%_*}" -o "%i" 2>/dev/null); then
+            [ -z "${ALIVE}" ] && OWNER_CONFIRMED_GONE=1
+        fi
+    fi
+    STALE_BY_AGE=$(find "${LOCK}" -maxdepth 0 -mmin "+${LOCK_STALE_MIN}" 2>/dev/null || true)
+
+    if [ "${OWNER_CONFIRMED_GONE}" -eq 1 ] || [ -n "${STALE_BY_AGE}" ]; then
+        echo "[config ${CONFIG_ID}] reaping stale lock (owner=${OWNER:-unknown})"
+        rm -rf "${LOCK}"
+        claim || { echo "[config ${CONFIG_ID}] lost the race, skipping"; exit 0; }
+    else
+        echo "[config ${CONFIG_ID}] held by job ${OWNER}, skipping"
+        exit 0
+    fi
+fi
+
+# Release on normal exit AND on preemption (SLURM sends SIGTERM first).
+trap 'rm -rf "${LOCK}"' EXIT TERM INT
+
+# --- work ------------------------------------------------------------------
+N_TO_RUN=$(python3 "${SCRIPT_DIR}/write_macro.py" \
+    --meta-dir "${META_DIR}" \
+    --config-id "${CONFIG_ID}" \
+    --output-h5 "${OUT_H5}" \
+    --macro-out "${MACRO}")
+
+if [ "${N_TO_RUN}" -eq 0 ]; then
+    echo "[config ${CONFIG_ID}] already complete, skipping"
+    exit 0
+fi
+
+echo "[config ${CONFIG_ID}] running ${N_TO_RUN} shot(s) -> ${OUT_H5}"
+cd "${BUILD_DIR}"
+# Deliberately not `exec`: that would replace the shell and the EXIT trap
+# would never fire, leaking the lock.
+./PixelSim "${MACRO}"
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/make_manifest.py">
+#!/usr/bin/env python3
+"""
+Generate a reproducible manifest of simulation configs.
+A "config" is one PixelSim process: one detector thickness, one output .h5
+file, and SHOTS_PER_CONFIG rows in that file.
+
+Everything is derived from a single --master-seed, so the manifest (and
+therefore the entire dataset) is reproducible from one integer. Regenerating
+the manifest with the same seed and the same --n-configs yields identical
+configs, which is what makes resume-after-preemption safe.
+
+--n-configs specifies configs PER beam energy.
+Total configs produced = n_configs × len(beam_energies_mev).
+
+Usage
+-----
+    python3 make_manifest.py --n-configs 1482 --out-dir ../outputs
+
+With the default five energies (2.0, 2.3, 2.7, 3.12, 3.4 MeV) this produces
+1482 × 5 = 7 410 configs and 7 410 × 540 = 4 001 400 total shots.
+
+Writes:
+    <out-dir>/configs.csv        one row per config
+    <out-dir>/dataset_meta.json  global parameters (read by write_macro.py)
+"""
+import argparse
+import csv
+import json
+import os
+import numpy as np
+
+SEED_MAX = 2**31 - 1  # /random/setSeeds wants positive 32-bit values
+
+
+def child_rng(master_seed: int, *key: int) -> np.random.Generator:
+    """Independent, reproducible RNG stream for a given (energy_idx, config_idx) key."""
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "--n-configs", type=int, required=True,
+        help="configs PER beam energy "
+             "(total configs = n-configs × number-of-energies)",
+    )
+    p.add_argument("--shots-per-config", type=int, default=540)
+    p.add_argument("--master-seed", type=int, default=20260729)
+    p.add_argument(
+        "--elec-min", type=int, default=5000,
+        help="inclusive lower bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-max", type=int, default=8000,
+        help="inclusive upper bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-mode", choices=["per_config", "per_shot"], default="per_config",
+        help=(
+            "per_config: one electron count reused by all shots in a config. "
+            "per_shot: redraw for every shot -- gives denser sampling of the "
+            "electron-count axis."
+        ),
+    )
+    p.add_argument("--thick-min", type=float, default=497.0, help="um")
+    p.add_argument("--thick-max", type=float, default=503.0, help="um")
+    p.add_argument(
+        "--beam-energies-mev", type=float, nargs="+",
+        default=[2.0, 2.3, 2.7, 3.12, 3.4],
+        help=(
+            "beam energies in MeV to simulate. One independent block of "
+            "n-configs configs is generated per energy, each with its own "
+            "randomly drawn thickness and electron count. "
+            "(default: 2.0 2.3 2.7 3.12 3.4)"
+        ),
+    )
+    p.add_argument("--out-dir", default="/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs")
+    args = p.parse_args()
+
+    # ------------------------------------------------------------------ checks
+    if args.elec_min > args.elec_max:
+        p.error("--elec-min must not exceed --elec-max")
+    if args.thick_min > args.thick_max:
+        p.error("--thick-min must not exceed --thick-max")
+    if not args.beam_energies_mev:
+        p.error("--beam-energies-mev must contain at least one value")
+
+    os.makedirs(args.out_dir, exist_ok=True)
+
+    n_energies = len(args.beam_energies_mev)
+
+    # ---------------------------------------------------------- build row list
+    rows = []
+    global_cid = 0  # monotonically increasing config_id across all energies
+
+    for eidx, energy in enumerate(args.beam_energies_mev):
+        for local_cid in range(args.n_configs):
+            # RNG keyed on (energy_index, local_config_id) so every
+            # (energy, config) pair is fully independent and reproducible.
+            rng = child_rng(args.master_seed, eidx, local_cid)
+
+            thickness = float(rng.uniform(args.thick_min, args.thick_max))
+
+            if args.elec_mode == "per_config":
+                n_elec = int(rng.integers(args.elec_min, args.elec_max + 1))
+            else:
+                n_elec = -1  # drawn per shot inside write_macro.py
+
+            rows.append({
+                "config_id":       global_cid,
+                "energy_index":    eidx,          # 0-based index into beam_energies_mev
+                "beam_energy_mev": energy,         # explicit label for .h5 metadata
+                "thickness_um":    round(thickness, 4),
+                "n_electrons":     n_elec,
+            })
+            global_cid += 1
+
+    # --------------------------------------------------------------- write CSV
+    csv_path = os.path.join(args.out_dir, "configs.csv")
+    fieldnames = [
+        "config_id", "energy_index", "beam_energy_mev",
+        "thickness_um", "n_electrons",
+    ]
+    with open(csv_path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows)
+
+    # ------------------------------------------------------------- write meta
+    meta = vars(args).copy()
+    meta.pop("out_dir")
+    meta["n_energies"]    = n_energies
+    meta["total_configs"] = args.n_configs * n_energies
+    meta["total_shots"]   = args.n_configs * n_energies * args.shots_per_config
+
+    meta_path = os.path.join(args.out_dir, "dataset_meta.json")
+    with open(meta_path, "w") as f:
+        json.dump(meta, f, indent=2)
+
+    # --------------------------------------------------------------- summary
+    print(
+        f"wrote {csv_path}  "
+        f"({len(rows)} configs: "
+        f"{n_energies} energies × {args.n_configs} configs each)"
+    )
+    print(f"wrote {meta_path}")
+    print(f"beam energies (MeV): {args.beam_energies_mev}")
+    print(f"total configs : {meta['total_configs']:,}")
+    print(f"total shots   : {meta['total_shots']:,}")
+
+    if args.elec_mode == "per_config":
+        counts = [r["n_electrons"] for r in rows]
+        print(f"distinct electron counts sampled: {len(set(counts))}")
+        zeros = sum(1 for c in counts if c == 0)
+        if zeros:
+            print(
+                f"WARNING: {zeros} config(s) drew 0 electrons -> "
+                f"{zeros * args.shots_per_config} byte-identical empty rows"
+            )
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/submit_sims.slurm">
+#!/bin/bash
+#SBATCH --account=lcls:prjuedepix26
+#SBATCH --partition=milano
+#SBATCH --qos=normal
+#
+#SBATCH --job-name=ePix_sims
+#SBATCH --output=logs/sim-%A_%a.out
+#SBATCH --error=logs/sim-%A_%a.err
+#
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=20          # ← up from 1
+#SBATCH --mem-per-cpu=2g            # 2g × 20 = 40g per task; adjust if sims need more/less
+#
+#SBATCH --time=0-08:00:00
+#SBATCH --array=0-99                # 100 tasks × 20 sub-workers = 2000 parallel sims
+#
+##SBATCH --constraint=OS_VER:8.6
+
+set -uo pipefail
+
+# ---------------------------------------------------------------------------
+N_CONFIGS="${N_CONFIGS:-1840}"
+TIME_BUDGET_MIN="${TIME_BUDGET_MIN:-450}"
+WORKERS_PER_TASK="${WORKERS_PER_TASK:-20}"   # ← must match --cpus-per-task
+# ---------------------------------------------------------------------------
+
+export SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+export PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+export BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+export OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+export META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+export SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+export MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p logs "${SHOT_DIR}" "${MACRO_DIR}"
+
+TASK="${SLURM_ARRAY_TASK_ID:-0}"
+DEADLINE=$(( $(date +%s) + TIME_BUDGET_MIN * 60 ))
+
+echo "task ${TASK} on $(hostname): spawning ${WORKERS_PER_TASK} sub-workers," \
+     "budget ${TIME_BUDGET_MIN} min, start $(date -Is)"
+
+# ---------------------------------------------------------------------------
+# Sub-worker function.
+#   GLOBAL_ID : unique index across ALL tasks × sub-workers
+#               (task * WORKERS_PER_TASK + w), used only to spread queue offsets
+#   TMPFILE   : where this worker writes its final config count (for summing)
+#
+# The atomic claiming inside run_config.sh guarantees no two sub-workers
+# (within this task OR across tasks) double-run the same config.
+# ---------------------------------------------------------------------------
+run_worker() {
+    local GLOBAL_ID=$1
+    local TMPFILE=$2
+    local OFFSET=$(( (GLOBAL_ID * 7919) % N_CONFIGS ))
+    local DONE=0
+
+    echo "  [w${GLOBAL_ID}] start, queue offset ${OFFSET}/${N_CONFIGS}"
+
+    for K in $(seq 0 $(( N_CONFIGS - 1 ))); do
+        if [ "$(date +%s)" -ge "${DEADLINE}" ]; then
+            echo "  [w${GLOBAL_ID}] time budget reached, stopping cleanly"
+            break
+        fi
+        CID=$(( (OFFSET + K) % N_CONFIGS ))
+        if "${PROJECT_DIR}/scripts/run_config.sh" "${CID}"; then
+            DONE=$(( DONE + 1 ))
+        else
+            echo "  [w${GLOBAL_ID}] [warn] config ${CID} exited non-zero; continuing" >&2
+        fi
+    done
+
+    echo "  [w${GLOBAL_ID}] finished, ran ${DONE} config(s)"
+    echo "${DONE}" > "${TMPFILE}"
+}
+
+# ---------------------------------------------------------------------------
+# Spawn WORKERS_PER_TASK sub-workers in parallel
+# ---------------------------------------------------------------------------
+PIDS=()
+TMPFILES=()
+for W in $(seq 0 $(( WORKERS_PER_TASK - 1 ))); do
+    GLOBAL_ID=$(( TASK * WORKERS_PER_TASK + W ))
+    TMPFILE=$(mktemp)
+    TMPFILES+=("${TMPFILE}")
+    run_worker "${GLOBAL_ID}" "${TMPFILE}" &
+    PIDS+=($!)
+done
+
+# Wait for every sub-worker to finish
+for PID in "${PIDS[@]}"; do
+    wait "${PID}"
+done
+
+# Sum configs touched across all sub-workers
+TOTAL=0
+for F in "${TMPFILES[@]}"; do
+    TOTAL=$(( TOTAL + $(<"${F}") ))
+    rm -f "${F}"
+done
+
+echo "task ${TASK}: all ${WORKERS_PER_TASK} sub-workers done," \
+     "total configs run = ${TOTAL}, $(date -Is)"
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_shots.py">
+#!/usr/bin/env python3
+"""
+Present all per-config .h5 files as one file.
+
+Two modes:
+
+  --mode vds   (default)  Build an HDF5 Virtual Dataset. Instant, zero extra
+                          bytes, reads exactly like a real concatenated file.
+                          The per-config files must stay where they are; do
+                          NOT delete them.
+
+  --mode copy             Physically concatenate into one self-contained file.
+                          Costs a full second copy of the dataset and hours of
+                          I/O at 10^5 shots. Use only if the output has to
+                          leave the filesystem as a single artefact.
+
+Both modes verify every source file and skip (with a warning) any that is
+corrupt or has mismatched geometry.
+
+Usage
+-----
+    python3 merge_shots.py --inputs ../outputs/shots \
+                           --output ../outputs/epix_training_data.h5
+"""
+
+import argparse
+import glob
+import os
+import sys
+
+import h5py
+import numpy as np
+
+STACKS = {"EdepMap": "f4", "EntryMap": "u2"}
+COLUMNS = {"num_electrons": "i4",
+           "beam_energy_MeV": "f4",
+           "detector_thickness_um": "f4"}
+ALL_KEYS = list(STACKS) + list(COLUMNS)
+
+
+def inspect(paths):
+    """Return (usable_sources, ny, nx, total_rows)."""
+    usable, ny, nx, total = [], None, None, 0
+    for p in paths:
+        try:
+            with h5py.File(p, "r") as f:
+                missing = [k for k in ALL_KEYS if k not in f]
+                if missing:
+                    print(f"[skip] {os.path.basename(p)}: missing {missing}",
+                          file=sys.stderr)
+                    continue
+                n = min(int(f[k].shape[0]) for k in ALL_KEYS)
+                if n == 0:
+                    print(f"[skip] {os.path.basename(p)}: no rows",
+                          file=sys.stderr)
+                    continue
+                fny, fnx = f["EdepMap"].shape[1:3]
+                if ny is None:
+                    ny, nx = int(fny), int(fnx)
+                elif (int(fny), int(fnx)) != (ny, nx):
+                    print(f"[skip] {os.path.basename(p)}: geometry "
+                          f"{fny}x{fnx} != {ny}x{nx}", file=sys.stderr)
+                    continue
+        except Exception as e:
+            print(f"[skip] {os.path.basename(p)}: unreadable ({e})",
+                  file=sys.stderr)
+            continue
+        usable.append((p, n))
+        total += n
+    return usable, ny, nx, total
+
+
+def build_vds(sources, ny, nx, out_path):
+    layouts = {}
+    for name, dt in STACKS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources), ny, nx), dtype=np.dtype(dt))
+    for name, dt in COLUMNS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources),), dtype=np.dtype(dt))
+
+    offset = 0
+    for path, n in sources:
+        rel = os.path.relpath(path, os.path.dirname(os.path.abspath(out_path)))
+        for name in STACKS:
+            src = h5py.VirtualSource(rel, name, shape=(n, ny, nx))
+            layouts[name][offset:offset + n, :, :] = src
+        for name in COLUMNS:
+            src = h5py.VirtualSource(rel, name, shape=(n,))
+            layouts[name][offset:offset + n] = src
+        offset += n
+
+    with h5py.File(out_path, "w") as f:
+        for name, layout in layouts.items():
+            f.create_virtual_dataset(name, layout)
+        f.attrs["ny"], f.attrs["nx"] = ny, nx
+        f.attrs["n_source_files"] = len(sources)
+        f.attrs["layout"] = "virtual"
+    return offset
+
+
+def build_copy(sources, ny, nx, out_path, chunk_rows=64):
+    total = sum(n for _, n in sources)
+    with h5py.File(out_path, "w") as out:
+        dsets = {}
+        for name, dt in STACKS.items():
+            dsets[name] = out.create_dataset(
+                name, shape=(total, ny, nx), dtype=dt,
+                chunks=(1, ny, nx), compression="gzip", compression_opts=4,
+                shuffle=True)
+        for name, dt in COLUMNS.items():
+            dsets[name] = out.create_dataset(name, shape=(total,), dtype=dt)
+
+        offset = 0
+        for i, (path, n) in enumerate(sources, 1):
+            with h5py.File(path, "r") as src:
+                for start in range(0, n, chunk_rows):
+                    stop = min(start + chunk_rows, n)
+                    for name in ALL_KEYS:
+                        dsets[name][offset + start:offset + stop] = \
+                            src[name][start:stop]
+            offset += n
+            if i % 25 == 0 or i == len(sources):
+                print(f"  {i}/{len(sources)} files, {offset:,}/{total:,} rows")
+
+        out.attrs["ny"], out.attrs["nx"] = ny, nx
+        out.attrs["n_source_files"] = len(sources)
+        out.attrs["layout"] = "copy"
+    return total
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--inputs", required=True,
+                   help="directory of per-config .h5 files (or a glob)")
+    p.add_argument("--output", required=True)
+    p.add_argument("--mode", choices=["vds", "copy"], default="vds")
+    args = p.parse_args()
+
+    pattern = (os.path.join(args.inputs, "*.h5")
+               if os.path.isdir(args.inputs) else args.inputs)
+    paths = sorted(glob.glob(pattern))
+    if not paths:
+        raise SystemExit(f"no .h5 files matched {pattern}")
+
+    print(f"inspecting {len(paths)} file(s)...")
+    sources, ny, nx, total = inspect(paths)
+    if not sources:
+        raise SystemExit("no usable source files")
+
+    print(f"usable: {len(sources)} file(s), {total:,} shots, "
+          f"{ny}x{nx} pixels")
+
+    if args.mode == "vds":
+        n = build_vds(sources, ny, nx, args.output)
+        print(f"wrote virtual dataset {args.output} ({n:,} rows)")
+        print("NOTE: the per-config files are still required; do not delete "
+              "or move them.")
+    else:
+        est_gb = total * ny * nx * 6 / 1e9
+        print(f"copying (~{est_gb:.1f} GB uncompressed)...")
+        n = build_copy(sources, ny, nx, args.output)
+        print(f"wrote {args.output} ({n:,} rows)")
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/write_macro.py">
+#!/usr/bin/env python3
+"""
+Write the Geant4 macro for one config, skipping shots already in the output.
+
+Prints the number of shots the macro will run to stdout (0 means the config is
+already complete and PixelSim should not be launched at all).
+
+Usage
+-----
+    n=$(python3 write_macro.py --meta-dir ../outputs --config-id 17 \
+                               --output-h5 ../outputs/shots/config_000017.h5 \
+                               --macro-out ./macros/config_000017.mac)
+    [ "$n" -gt 0 ] && ./PixelSim ./macros/config_000017.mac
+"""
+
+import argparse
+import csv
+import json
+import os
+import sys
+
+import numpy as np
+
+SEED_MAX = 2**31 - 1
+
+
+def child_rng(master_seed, *key):
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def existing_rows(path):
+    """Rows already written to the output file (0 if absent/unreadable)."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return 0
+    try:
+        import h5py
+        with h5py.File(path, "r") as f:
+            # All five datasets grow together; the shortest bounds what is
+            # trustworthy. In practice they are equal.
+            return min(int(f[k].shape[0]) for k in
+                       ("EdepMap", "EntryMap", "num_electrons",
+                        "beam_energy_MeV", "detector_thickness_um"))
+    except Exception as e:  # corrupt or partially written -> start over
+        print(f"# could not read {path} ({e}); regenerating from scratch",
+              file=sys.stderr)
+        os.remove(path)
+        return 0
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--meta-dir", required=True,
+                   help="directory holding configs.csv and dataset_meta.json")
+    p.add_argument("--config-id", type=int, required=True)
+    p.add_argument("--output-h5", required=True)
+    p.add_argument("--macro-out", required=True)
+    p.add_argument("--verbose-geant4", action="store_true",
+                   help="keep Geant4's default chatter (off by default: at "
+                        "540 runs per process the log dominates the I/O)")
+    args = p.parse_args()
+
+    with open(os.path.join(args.meta_dir, "dataset_meta.json")) as f:
+        meta = json.load(f)
+
+    cfg = None
+    with open(os.path.join(args.meta_dir, "configs.csv")) as f:
+        for row in csv.DictReader(f):
+            if int(row["config_id"]) == args.config_id:
+                cfg = row
+                break
+    if cfg is None:
+        raise SystemExit(f"config_id {args.config_id} not in configs.csv")
+
+    thickness = float(cfg["thickness_um"])
+    shots = int(meta["shots_per_config"])
+
+    # --- electron counts for every shot in this config ---------------------
+    if meta["elec_mode"] == "per_config":
+        n_elec = [int(cfg["n_electrons"])] * shots
+    else:
+        rng = child_rng(meta["master_seed"], args.config_id, 1)
+        n_elec = rng.integers(meta["elec_min"], meta["elec_max"] + 1,
+                              size=shots).tolist()
+
+    # Geant4 treats /run/beamOn 0 as a "fake run": the event loop is skipped
+    # AND so are BeginOfRunAction/EndOfRunAction, so no row would be written
+    # and the file would silently come up short. Clamp to 1. See README --
+    # if you want genuinely empty frames, add them deliberately rather than
+    # letting them fall out of the uniform draw.
+    n_clamped = sum(1 for n in n_elec if n < 1)
+    n_elec = [max(1, int(n)) for n in n_elec]
+    if n_clamped:
+        print(f"# clamped {n_clamped} shot(s) from 0 to 1 electron",
+              file=sys.stderr)
+
+    done = existing_rows(args.output_h5)
+    remaining = n_elec[done:]
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.macro_out)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.output_h5)), exist_ok=True)
+
+    if not remaining:
+        # Nothing to do; still emit a macro so the file path is stable.
+        with open(args.macro_out, "w") as m:
+            m.write("# config already complete\n")
+        print(0)
+        return
+
+    # Seed depends on the resume point, so a restarted config does not replay
+    # the shots it already finished.
+    srng = child_rng(meta["master_seed"], args.config_id, 2, done)
+    seed1, seed2 = (int(v) for v in srng.integers(1, SEED_MAX, size=2))
+
+    with open(args.macro_out, "w") as m:
+        w = m.write
+        w(f"# config {args.config_id}: thickness={thickness} um, "
+          f"resuming at row {done}, {len(remaining)} shots to run\n")
+        if not args.verbose_geant4:
+            w("/control/verbose 0\n")
+            w("/run/verbose 0\n")
+            w("/event/verbose 0\n")
+            w("/tracking/verbose 0\n")
+            w("/run/printProgress 0\n")
+        # Thickness MUST precede /run/initialize.
+        w(f"/det/thicknessUm {thickness:.4f}\n")
+        w("/run/initialize\n")
+        w("/run/setCut 1 um\n")
+        w(f"/random/setSeeds {seed1} {seed2}\n")
+        w(f"/sim/beamEnergyMeV {float(cfg['beam_energy_mev']):.6f}\n")
+        w(f"/h5/fileName {args.output_h5}\n")
+        for n in remaining:
+            w(f"/run/beamOn {n}\n")
+
+    print(len(remaining))
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/llm_context.txt">
+# Codebase Structure
+```
+/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/
+    merge_epix_shots.slurm
+    check_resources.sh
+    run_config.sh
+    make_manifest.py
+    submit_sims.slurm
+    merge_shots.py
+    write_macro.py
+    llm_context.txt
+    write.py
+    .ipynb_checkpoints/
+        llm_context-checkpoint.txt
+        make_manifest-checkpoint.py
+        run_config-checkpoint.sh
+        merge_shots-checkpoint.py
+        check_resources-checkpoint.sh
+        submit_sims-checkpoint.slurm
+        write_macro-checkpoint.py
+        write-checkpoint.py
+        merge_epix_shots-checkpoint.slurm
+```
+============================================================
+
+
+####################
+# DIRECTORY: scripts
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts
+####################
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_epix_shots.slurm">
+#!/bin/bash
+#------------------------------------------------------------
+# SLURM batch script — merge ePix simulation shots (copy mode)
+#------------------------------------------------------------
+#SBATCH --job-name=merge_epix_shots
+#SBATCH --account=lcls:ued1015999          # S3DF account / repo
+#SBATCH --partition=milano                 # CPU partition at S3DF
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4                  # h5py/gzip can use a few threads
+#SBATCH --mem=64G                          # headroom for HDF5 chunk buffering
+#SBATCH --time=24:00:00                    # 24 h wall-clock; adjust if needed
+#SBATCH --output=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.out
+#SBATCH --error=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.err
+
+# ── Paths ────────────────────────────────────────────────────
+SHOTS_DIR=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs/08052026-dense/shots/
+OUTPUT_FILE=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/data/epix_sim_dataset_08052026-dense.h5
+SCRIPT=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_shots.py
+
+# ── Safety checks ────────────────────────────────────────────
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+mkdir -p "$(dirname "${SBATCH_OUTPUT:-/dev/null}")"   # create logs dir
+
+echo "=============================="
+echo "Job ID      : $SLURM_JOB_ID"
+echo "Node        : $SLURMD_NODENAME"
+echo "Start time  : $(date)"
+echo "Shots dir   : $SHOTS_DIR"
+echo "Output file : $OUTPUT_FILE"
+echo "=============================="
+
+# ── Run ──────────────────────────────────────────────────────
+/sdf/home/d/dhruvshr/miniconda3/bin/python "$SCRIPT" \
+    --inputs  "$SHOTS_DIR" \
+    --output  "$OUTPUT_FILE" \
+    --mode    copy
+
+EXIT_CODE=$?
+echo "=============================="
+echo "End time  : $(date)"
+echo "Exit code : $EXIT_CODE"
+echo "=============================="
+exit $EXIT_CODE
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/check_resources.sh">
+#!/bin/bash
+# Print everything you need to size a submission on S3DF. Run on an
+# interactive node (sdfiana*/sdflogin*), not in a batch job.
+#
+#   ./check_resources.sh [partition]
+
+PART="${1:-milano}"
+
+hr() { printf '\n\033[1m== %s ==\033[0m\n' "$1"; }
+
+hr "Accounts (repos) you can charge, and their QOS"
+# The 'account' column is what goes in --account. Anything other than the bare
+# facility name (lcls:default) is a real repo with an allocation behind it.
+sacctmgr -n show associations user="$USER" \
+    format=Cluster,Account,Partition,QOS%40,GrpTRES%30,MaxJobs,MaxSubmit -p \
+    2>/dev/null | sed 's/|/  /g'
+
+hr "QOS definitions (priority, per-user caps, preemption behaviour)"
+sacctmgr -n show qos \
+    format=Name%16,Priority,Preempt%20,PreemptMode%12,Flags%20,MaxTRESPU%28,MaxJobsPU \
+    2>/dev/null | grep -Ei 'name|normal|preempt|scaveng' || \
+sacctmgr show qos format=Name%16,Priority,Preempt%20,Flags%20,MaxTRESPU%28
+
+hr "Partition $PART: size and what is free right now"
+# %C is allocated/idle/other/total CPUs -- the 'idle' number is roughly what
+# a preemptable job can absorb immediately.
+sinfo -p "$PART" -o "%20P %6a %10l %6D %6t %20C %10m"
+echo
+echo -n "total nodes/cores in $PART: "
+sinfo -h -p "$PART" -o "%D %c" | awk '{n+=$1; c+=$1*$2} END {print n" nodes, "c" cores"}'
+
+hr "How much of $PART is idle vs. running preemptable work"
+squeue -h -p "$PART" -t R -o "%C %q" | \
+    awk '{tot+=$1; if ($2 ~ /preempt|scaveng/) pre+=$1}
+         END {printf "running: %d cores total, %d of them preemptable\n", tot, pre}'
+
+hr "What YOU are currently using"
+squeue -h -u "$USER" -t R -o "%C" | \
+    awk '{n++; c+=$1} END {printf "%d running jobs, %d cores\n", n+0, c+0}'
+squeue -h -u "$USER" -t PD -o "%i" | wc -l | xargs echo "pending jobs:"
+
+hr "Scheduler limits that cap array size"
+scontrol show config | grep -E "MaxArraySize|MaxJobCount|MaxSubmitJobs|DefMemPerCPU|SchedulerParameters" \
+    | sed 's/^/  /'
+
+hr "OS_VER constraint cost, if you are using it"
+sinfo -h -p "$PART" -o "%D %f" | tr ',' '\n' | grep -c "OS_VER:8.6" \
+    | xargs echo "  node groups advertising OS_VER:8.6:"
+echo "  (compare against the node count above; a constraint that matches few"
+echo "   nodes will throttle a large array badly)"
+
+hr "Fair-share standing (low usage -> higher priority)"
+sshare -U -u "$USER" 2>/dev/null | head -20
+
+hr "Storage headroom for the output"
+for D in "${OUTPUT_DIR:-$PWD}" "/sdf/data" "$HOME"; do
+    [ -d "$D" ] && df -h "$D" 2>/dev/null | tail -1 | awk -v d="$D" '{print "  "d": "$4" free of "$2}'
+done
+command -v lfs >/dev/null && lfs quota -h -u "$USER" /sdf/data 2>/dev/null
+
+cat <<'NOTE'
+
+== Reading this ==
+* Compute allocation quotas live in Coact (https://coact.slac.stanford.edu),
+  not in Slurm -- that is where you see how much of your repo's allocation is
+  left. `sacctmgr` shows the caps, Coact shows the burn-down.
+* Three stances exist per repo: reservation, allocation (--account
+  lcls:<repo>, no --qos), and preemptable (--qos preemptable). The bare
+  lcls / lcls:default account is preemptable-only.
+* Idle cores in the %C column are what a preemptable array can pick up
+  immediately. Submitting more array tasks than that is still fine -- they
+  queue and backfill as capacity frees up.
+NOTE
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/run_config.sh">
+#!/bin/bash
+# Run one config: claim it, generate its macro (skipping shots already
+# written), launch PixelSim, release the claim.
+#
+#   ./run_config.sh <config_id>
+#
+# Exit codes:
+#   0  did the work, or nothing to do, or another worker owns it
+#   >0 PixelSim itself failed
+#
+# The claim is an atomically-created lock directory next to the output file.
+# It exists so that overlapping submissions -- two arrays, or a resubmit while
+# the previous array is still draining -- can never have two processes
+# appending to the same .h5 at once. That would corrupt the file.
+#
+# Environment (all optional):
+#   PROJECT_DIR     path containing build/ and outputs/
+#   META_DIR        directory with configs.csv + dataset_meta.json
+#   SHOT_DIR        where per-config .h5 files land
+#   LOCK_STALE_MIN  age (minutes) at which a lock with no live job is reaped
+
+set -euo pipefail
+
+CONFIG_ID="${1:?usage: run_config.sh <config_id>}"
+
+SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+LOCK_STALE_MIN="${LOCK_STALE_MIN:-360}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+PADDED=$(printf "%06d" "${CONFIG_ID}")
+OUT_H5="${SHOT_DIR}/config_${PADDED}.h5"
+MACRO="${MACRO_DIR}/config_${PADDED}.mac"
+LOCK="${SHOT_DIR}/config_${PADDED}.lock"
+
+mkdir -p "${SHOT_DIR}" "${MACRO_DIR}"
+
+# --- claim -----------------------------------------------------------------
+# mkdir is atomic on POSIX and on Lustre, so exactly one worker wins.
+claim() {
+    if mkdir "${LOCK}" 2>/dev/null; then
+        printf '%s\n%s\n%s\n' "${SLURM_JOB_ID:-$$}" "$(hostname)" "$(date -Is)" \
+            > "${LOCK}/owner"
+        return 0
+    fi
+    return 1
+}
+
+if ! claim; then
+    # Is the holder still alive? A preempted job leaves its lock behind.
+    #
+    # Reap ONLY on positive evidence that the owner is gone. An inconclusive
+    # check (squeue missing, unreadable owner file, squeue erroring) must fall
+    # through to "assume alive" -- guessing the other way lets two processes
+    # append to the same .h5 and corrupts it.
+    OWNER=$(head -1 "${LOCK}/owner" 2>/dev/null || echo "")
+    OWNER_CONFIRMED_GONE=0
+    if [ -n "${OWNER}" ] && command -v squeue >/dev/null 2>&1; then
+        if ALIVE=$(squeue -h -j "${OWNER%%_*}" -o "%i" 2>/dev/null); then
+            [ -z "${ALIVE}" ] && OWNER_CONFIRMED_GONE=1
+        fi
+    fi
+    STALE_BY_AGE=$(find "${LOCK}" -maxdepth 0 -mmin "+${LOCK_STALE_MIN}" 2>/dev/null || true)
+
+    if [ "${OWNER_CONFIRMED_GONE}" -eq 1 ] || [ -n "${STALE_BY_AGE}" ]; then
+        echo "[config ${CONFIG_ID}] reaping stale lock (owner=${OWNER:-unknown})"
+        rm -rf "${LOCK}"
+        claim || { echo "[config ${CONFIG_ID}] lost the race, skipping"; exit 0; }
+    else
+        echo "[config ${CONFIG_ID}] held by job ${OWNER}, skipping"
+        exit 0
+    fi
+fi
+
+# Release on normal exit AND on preemption (SLURM sends SIGTERM first).
+trap 'rm -rf "${LOCK}"' EXIT TERM INT
+
+# --- work ------------------------------------------------------------------
+N_TO_RUN=$(python3 "${SCRIPT_DIR}/write_macro.py" \
+    --meta-dir "${META_DIR}" \
+    --config-id "${CONFIG_ID}" \
+    --output-h5 "${OUT_H5}" \
+    --macro-out "${MACRO}")
+
+if [ "${N_TO_RUN}" -eq 0 ]; then
+    echo "[config ${CONFIG_ID}] already complete, skipping"
+    exit 0
+fi
+
+echo "[config ${CONFIG_ID}] running ${N_TO_RUN} shot(s) -> ${OUT_H5}"
+cd "${BUILD_DIR}"
+# Deliberately not `exec`: that would replace the shell and the EXIT trap
+# would never fire, leaking the lock.
+./PixelSim "${MACRO}"
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/make_manifest.py">
+#!/usr/bin/env python3
+"""
+Generate a reproducible manifest of simulation configs.
+A "config" is one PixelSim process: one detector thickness, one output .h5
+file, and SHOTS_PER_CONFIG rows in that file.
+
+Everything is derived from a single --master-seed, so the manifest (and
+therefore the entire dataset) is reproducible from one integer. Regenerating
+the manifest with the same seed and the same --n-configs yields identical
+configs, which is what makes resume-after-preemption safe.
+
+--n-configs specifies configs PER beam energy.
+Total configs produced = n_configs × len(beam_energies_mev).
+
+Usage
+-----
+    python3 make_manifest.py --n-configs 1482 --out-dir ../outputs
+
+With the default five energies (2.0, 2.3, 2.7, 3.12, 3.4 MeV) this produces
+1482 × 5 = 7 410 configs and 7 410 × 540 = 4 001 400 total shots.
+
+Writes:
+    <out-dir>/configs.csv        one row per config
+    <out-dir>/dataset_meta.json  global parameters (read by write_macro.py)
+"""
+import argparse
+import csv
+import json
+import os
+import numpy as np
+
+SEED_MAX = 2**31 - 1  # /random/setSeeds wants positive 32-bit values
+
+
+def child_rng(master_seed: int, *key: int) -> np.random.Generator:
+    """Independent, reproducible RNG stream for a given (energy_idx, config_idx) key."""
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "--n-configs", type=int, required=True,
+        help="configs PER beam energy "
+             "(total configs = n-configs × number-of-energies)",
+    )
+    p.add_argument("--shots-per-config", type=int, default=540)
+    p.add_argument("--master-seed", type=int, default=20260729)
+    p.add_argument(
+        "--elec-min", type=int, default=5000,
+        help="inclusive lower bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-max", type=int, default=8000,
+        help="inclusive upper bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-mode", choices=["per_config", "per_shot"], default="per_config",
+        help=(
+            "per_config: one electron count reused by all shots in a config. "
+            "per_shot: redraw for every shot -- gives denser sampling of the "
+            "electron-count axis."
+        ),
+    )
+    p.add_argument("--thick-min", type=float, default=497.0, help="um")
+    p.add_argument("--thick-max", type=float, default=503.0, help="um")
+    p.add_argument(
+        "--beam-energies-mev", type=float, nargs="+",
+        default=[2.0, 2.3, 2.7, 3.12, 3.4],
+        help=(
+            "beam energies in MeV to simulate. One independent block of "
+            "n-configs configs is generated per energy, each with its own "
+            "randomly drawn thickness and electron count. "
+            "(default: 2.0 2.3 2.7 3.12 3.4)"
+        ),
+    )
+    p.add_argument("--out-dir", default="/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs")
+    args = p.parse_args()
+
+    # ------------------------------------------------------------------ checks
+    if args.elec_min > args.elec_max:
+        p.error("--elec-min must not exceed --elec-max")
+    if args.thick_min > args.thick_max:
+        p.error("--thick-min must not exceed --thick-max")
+    if not args.beam_energies_mev:
+        p.error("--beam-energies-mev must contain at least one value")
+
+    os.makedirs(args.out_dir, exist_ok=True)
+
+    n_energies = len(args.beam_energies_mev)
+
+    # ---------------------------------------------------------- build row list
+    rows = []
+    global_cid = 0  # monotonically increasing config_id across all energies
+
+    for eidx, energy in enumerate(args.beam_energies_mev):
+        for local_cid in range(args.n_configs):
+            # RNG keyed on (energy_index, local_config_id) so every
+            # (energy, config) pair is fully independent and reproducible.
+            rng = child_rng(args.master_seed, eidx, local_cid)
+
+            thickness = float(rng.uniform(args.thick_min, args.thick_max))
+
+            if args.elec_mode == "per_config":
+                n_elec = int(rng.integers(args.elec_min, args.elec_max + 1))
+            else:
+                n_elec = -1  # drawn per shot inside write_macro.py
+
+            rows.append({
+                "config_id":       global_cid,
+                "energy_index":    eidx,          # 0-based index into beam_energies_mev
+                "beam_energy_mev": energy,         # explicit label for .h5 metadata
+                "thickness_um":    round(thickness, 4),
+                "n_electrons":     n_elec,
+            })
+            global_cid += 1
+
+    # --------------------------------------------------------------- write CSV
+    csv_path = os.path.join(args.out_dir, "configs.csv")
+    fieldnames = [
+        "config_id", "energy_index", "beam_energy_mev",
+        "thickness_um", "n_electrons",
+    ]
+    with open(csv_path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows)
+
+    # ------------------------------------------------------------- write meta
+    meta = vars(args).copy()
+    meta.pop("out_dir")
+    meta["n_energies"]    = n_energies
+    meta["total_configs"] = args.n_configs * n_energies
+    meta["total_shots"]   = args.n_configs * n_energies * args.shots_per_config
+
+    meta_path = os.path.join(args.out_dir, "dataset_meta.json")
+    with open(meta_path, "w") as f:
+        json.dump(meta, f, indent=2)
+
+    # --------------------------------------------------------------- summary
+    print(
+        f"wrote {csv_path}  "
+        f"({len(rows)} configs: "
+        f"{n_energies} energies × {args.n_configs} configs each)"
+    )
+    print(f"wrote {meta_path}")
+    print(f"beam energies (MeV): {args.beam_energies_mev}")
+    print(f"total configs : {meta['total_configs']:,}")
+    print(f"total shots   : {meta['total_shots']:,}")
+
+    if args.elec_mode == "per_config":
+        counts = [r["n_electrons"] for r in rows]
+        print(f"distinct electron counts sampled: {len(set(counts))}")
+        zeros = sum(1 for c in counts if c == 0)
+        if zeros:
+            print(
+                f"WARNING: {zeros} config(s) drew 0 electrons -> "
+                f"{zeros * args.shots_per_config} byte-identical empty rows"
+            )
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/submit_sims.slurm">
+#!/bin/bash
+#SBATCH --account=lcls:prjuedepix26
+#SBATCH --partition=milano
+#SBATCH --qos=normal
+#
+#SBATCH --job-name=ePix_sims
+#SBATCH --output=logs/sim-%A_%a.out
+#SBATCH --error=logs/sim-%A_%a.err
+#
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=20          # ← up from 1
+#SBATCH --mem-per-cpu=2g            # 2g × 20 = 40g per task; adjust if sims need more/less
+#
+#SBATCH --time=0-08:00:00
+#SBATCH --array=0-99                # 100 tasks × 20 sub-workers = 2000 parallel sims
+#
+##SBATCH --constraint=OS_VER:8.6
+
+set -uo pipefail
+
+# ---------------------------------------------------------------------------
+N_CONFIGS="${N_CONFIGS:-1840}"
+TIME_BUDGET_MIN="${TIME_BUDGET_MIN:-450}"
+WORKERS_PER_TASK="${WORKERS_PER_TASK:-20}"   # ← must match --cpus-per-task
+# ---------------------------------------------------------------------------
+
+export SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+export PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+export BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+export OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+export META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+export SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+export MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p logs "${SHOT_DIR}" "${MACRO_DIR}"
+
+TASK="${SLURM_ARRAY_TASK_ID:-0}"
+DEADLINE=$(( $(date +%s) + TIME_BUDGET_MIN * 60 ))
+
+echo "task ${TASK} on $(hostname): spawning ${WORKERS_PER_TASK} sub-workers," \
+     "budget ${TIME_BUDGET_MIN} min, start $(date -Is)"
+
+# ---------------------------------------------------------------------------
+# Sub-worker function.
+#   GLOBAL_ID : unique index across ALL tasks × sub-workers
+#               (task * WORKERS_PER_TASK + w), used only to spread queue offsets
+#   TMPFILE   : where this worker writes its final config count (for summing)
+#
+# The atomic claiming inside run_config.sh guarantees no two sub-workers
+# (within this task OR across tasks) double-run the same config.
+# ---------------------------------------------------------------------------
+run_worker() {
+    local GLOBAL_ID=$1
+    local TMPFILE=$2
+    local OFFSET=$(( (GLOBAL_ID * 7919) % N_CONFIGS ))
+    local DONE=0
+
+    echo "  [w${GLOBAL_ID}] start, queue offset ${OFFSET}/${N_CONFIGS}"
+
+    for K in $(seq 0 $(( N_CONFIGS - 1 ))); do
+        if [ "$(date +%s)" -ge "${DEADLINE}" ]; then
+            echo "  [w${GLOBAL_ID}] time budget reached, stopping cleanly"
+            break
+        fi
+        CID=$(( (OFFSET + K) % N_CONFIGS ))
+        if "${PROJECT_DIR}/scripts/run_config.sh" "${CID}"; then
+            DONE=$(( DONE + 1 ))
+        else
+            echo "  [w${GLOBAL_ID}] [warn] config ${CID} exited non-zero; continuing" >&2
+        fi
+    done
+
+    echo "  [w${GLOBAL_ID}] finished, ran ${DONE} config(s)"
+    echo "${DONE}" > "${TMPFILE}"
+}
+
+# ---------------------------------------------------------------------------
+# Spawn WORKERS_PER_TASK sub-workers in parallel
+# ---------------------------------------------------------------------------
+PIDS=()
+TMPFILES=()
+for W in $(seq 0 $(( WORKERS_PER_TASK - 1 ))); do
+    GLOBAL_ID=$(( TASK * WORKERS_PER_TASK + W ))
+    TMPFILE=$(mktemp)
+    TMPFILES+=("${TMPFILE}")
+    run_worker "${GLOBAL_ID}" "${TMPFILE}" &
+    PIDS+=($!)
+done
+
+# Wait for every sub-worker to finish
+for PID in "${PIDS[@]}"; do
+    wait "${PID}"
+done
+
+# Sum configs touched across all sub-workers
+TOTAL=0
+for F in "${TMPFILES[@]}"; do
+    TOTAL=$(( TOTAL + $(<"${F}") ))
+    rm -f "${F}"
+done
+
+echo "task ${TASK}: all ${WORKERS_PER_TASK} sub-workers done," \
+     "total configs run = ${TOTAL}, $(date -Is)"
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_shots.py">
+#!/usr/bin/env python3
+"""
+Present all per-config .h5 files as one file.
+
+Two modes:
+
+  --mode vds   (default)  Build an HDF5 Virtual Dataset. Instant, zero extra
+                          bytes, reads exactly like a real concatenated file.
+                          The per-config files must stay where they are; do
+                          NOT delete them.
+
+  --mode copy             Physically concatenate into one self-contained file.
+                          Costs a full second copy of the dataset and hours of
+                          I/O at 10^5 shots. Use only if the output has to
+                          leave the filesystem as a single artefact.
+
+Both modes verify every source file and skip (with a warning) any that is
+corrupt or has mismatched geometry.
+
+Usage
+-----
+    python3 merge_shots.py --inputs ../outputs/shots \
+                           --output ../outputs/epix_training_data.h5
+"""
+
+import argparse
+import glob
+import os
+import sys
+
+import h5py
+import numpy as np
+
+STACKS = {"EdepMap": "f4", "EntryMap": "u2"}
+COLUMNS = {"num_electrons": "i4",
+           "beam_energy_MeV": "f4",
+           "detector_thickness_um": "f4"}
+ALL_KEYS = list(STACKS) + list(COLUMNS)
+
+
+def inspect(paths):
+    """Return (usable_sources, ny, nx, total_rows)."""
+    usable, ny, nx, total = [], None, None, 0
+    for p in paths:
+        try:
+            with h5py.File(p, "r") as f:
+                missing = [k for k in ALL_KEYS if k not in f]
+                if missing:
+                    print(f"[skip] {os.path.basename(p)}: missing {missing}",
+                          file=sys.stderr)
+                    continue
+                n = min(int(f[k].shape[0]) for k in ALL_KEYS)
+                if n == 0:
+                    print(f"[skip] {os.path.basename(p)}: no rows",
+                          file=sys.stderr)
+                    continue
+                fny, fnx = f["EdepMap"].shape[1:3]
+                if ny is None:
+                    ny, nx = int(fny), int(fnx)
+                elif (int(fny), int(fnx)) != (ny, nx):
+                    print(f"[skip] {os.path.basename(p)}: geometry "
+                          f"{fny}x{fnx} != {ny}x{nx}", file=sys.stderr)
+                    continue
+        except Exception as e:
+            print(f"[skip] {os.path.basename(p)}: unreadable ({e})",
+                  file=sys.stderr)
+            continue
+        usable.append((p, n))
+        total += n
+    return usable, ny, nx, total
+
+
+def build_vds(sources, ny, nx, out_path):
+    layouts = {}
+    for name, dt in STACKS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources), ny, nx), dtype=np.dtype(dt))
+    for name, dt in COLUMNS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources),), dtype=np.dtype(dt))
+
+    offset = 0
+    for path, n in sources:
+        rel = os.path.relpath(path, os.path.dirname(os.path.abspath(out_path)))
+        for name in STACKS:
+            src = h5py.VirtualSource(rel, name, shape=(n, ny, nx))
+            layouts[name][offset:offset + n, :, :] = src
+        for name in COLUMNS:
+            src = h5py.VirtualSource(rel, name, shape=(n,))
+            layouts[name][offset:offset + n] = src
+        offset += n
+
+    with h5py.File(out_path, "w") as f:
+        for name, layout in layouts.items():
+            f.create_virtual_dataset(name, layout)
+        f.attrs["ny"], f.attrs["nx"] = ny, nx
+        f.attrs["n_source_files"] = len(sources)
+        f.attrs["layout"] = "virtual"
+    return offset
+
+
+def build_copy(sources, ny, nx, out_path, chunk_rows=64):
+    total = sum(n for _, n in sources)
+    with h5py.File(out_path, "w") as out:
+        dsets = {}
+        for name, dt in STACKS.items():
+            dsets[name] = out.create_dataset(
+                name, shape=(total, ny, nx), dtype=dt,
+                chunks=(1, ny, nx), compression="gzip", compression_opts=4,
+                shuffle=True)
+        for name, dt in COLUMNS.items():
+            dsets[name] = out.create_dataset(name, shape=(total,), dtype=dt)
+
+        offset = 0
+        for i, (path, n) in enumerate(sources, 1):
+            with h5py.File(path, "r") as src:
+                for start in range(0, n, chunk_rows):
+                    stop = min(start + chunk_rows, n)
+                    for name in ALL_KEYS:
+                        dsets[name][offset + start:offset + stop] = \
+                            src[name][start:stop]
+            offset += n
+            if i % 25 == 0 or i == len(sources):
+                print(f"  {i}/{len(sources)} files, {offset:,}/{total:,} rows")
+
+        out.attrs["ny"], out.attrs["nx"] = ny, nx
+        out.attrs["n_source_files"] = len(sources)
+        out.attrs["layout"] = "copy"
+    return total
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--inputs", required=True,
+                   help="directory of per-config .h5 files (or a glob)")
+    p.add_argument("--output", required=True)
+    p.add_argument("--mode", choices=["vds", "copy"], default="vds")
+    args = p.parse_args()
+
+    pattern = (os.path.join(args.inputs, "*.h5")
+               if os.path.isdir(args.inputs) else args.inputs)
+    paths = sorted(glob.glob(pattern))
+    if not paths:
+        raise SystemExit(f"no .h5 files matched {pattern}")
+
+    print(f"inspecting {len(paths)} file(s)...")
+    sources, ny, nx, total = inspect(paths)
+    if not sources:
+        raise SystemExit("no usable source files")
+
+    print(f"usable: {len(sources)} file(s), {total:,} shots, "
+          f"{ny}x{nx} pixels")
+
+    if args.mode == "vds":
+        n = build_vds(sources, ny, nx, args.output)
+        print(f"wrote virtual dataset {args.output} ({n:,} rows)")
+        print("NOTE: the per-config files are still required; do not delete "
+              "or move them.")
+    else:
+        est_gb = total * ny * nx * 6 / 1e9
+        print(f"copying (~{est_gb:.1f} GB uncompressed)...")
+        n = build_copy(sources, ny, nx, args.output)
+        print(f"wrote {args.output} ({n:,} rows)")
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/write_macro.py">
+#!/usr/bin/env python3
+"""
+Write the Geant4 macro for one config, skipping shots already in the output.
+
+Prints the number of shots the macro will run to stdout (0 means the config is
+already complete and PixelSim should not be launched at all).
+
+Usage
+-----
+    n=$(python3 write_macro.py --meta-dir ../outputs --config-id 17 \
+                               --output-h5 ../outputs/shots/config_000017.h5 \
+                               --macro-out ./macros/config_000017.mac)
+    [ "$n" -gt 0 ] && ./PixelSim ./macros/config_000017.mac
+"""
+
+import argparse
+import csv
+import json
+import os
+import sys
+
+import numpy as np
+
+SEED_MAX = 2**31 - 1
+
+
+def child_rng(master_seed, *key):
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def existing_rows(path):
+    """Rows already written to the output file (0 if absent/unreadable)."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return 0
+    try:
+        import h5py
+        with h5py.File(path, "r") as f:
+            # All five datasets grow together; the shortest bounds what is
+            # trustworthy. In practice they are equal.
+            return min(int(f[k].shape[0]) for k in
+                       ("EdepMap", "EntryMap", "num_electrons",
+                        "beam_energy_MeV", "detector_thickness_um"))
+    except Exception as e:  # corrupt or partially written -> start over
+        print(f"# could not read {path} ({e}); regenerating from scratch",
+              file=sys.stderr)
+        os.remove(path)
+        return 0
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--meta-dir", required=True,
+                   help="directory holding configs.csv and dataset_meta.json")
+    p.add_argument("--config-id", type=int, required=True)
+    p.add_argument("--output-h5", required=True)
+    p.add_argument("--macro-out", required=True)
+    p.add_argument("--verbose-geant4", action="store_true",
+                   help="keep Geant4's default chatter (off by default: at "
+                        "540 runs per process the log dominates the I/O)")
+    args = p.parse_args()
+
+    with open(os.path.join(args.meta_dir, "dataset_meta.json")) as f:
+        meta = json.load(f)
+
+    cfg = None
+    with open(os.path.join(args.meta_dir, "configs.csv")) as f:
+        for row in csv.DictReader(f):
+            if int(row["config_id"]) == args.config_id:
+                cfg = row
+                break
+    if cfg is None:
+        raise SystemExit(f"config_id {args.config_id} not in configs.csv")
+
+    thickness = float(cfg["thickness_um"])
+    shots = int(meta["shots_per_config"])
+
+    # --- electron counts for every shot in this config ---------------------
+    if meta["elec_mode"] == "per_config":
+        n_elec = [int(cfg["n_electrons"])] * shots
+    else:
+        rng = child_rng(meta["master_seed"], args.config_id, 1)
+        n_elec = rng.integers(meta["elec_min"], meta["elec_max"] + 1,
+                              size=shots).tolist()
+
+    # Geant4 treats /run/beamOn 0 as a "fake run": the event loop is skipped
+    # AND so are BeginOfRunAction/EndOfRunAction, so no row would be written
+    # and the file would silently come up short. Clamp to 1. See README --
+    # if you want genuinely empty frames, add them deliberately rather than
+    # letting them fall out of the uniform draw.
+    n_clamped = sum(1 for n in n_elec if n < 1)
+    n_elec = [max(1, int(n)) for n in n_elec]
+    if n_clamped:
+        print(f"# clamped {n_clamped} shot(s) from 0 to 1 electron",
+              file=sys.stderr)
+
+    done = existing_rows(args.output_h5)
+    remaining = n_elec[done:]
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.macro_out)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.output_h5)), exist_ok=True)
+
+    if not remaining:
+        # Nothing to do; still emit a macro so the file path is stable.
+        with open(args.macro_out, "w") as m:
+            m.write("# config already complete\n")
+        print(0)
+        return
+
+    # Seed depends on the resume point, so a restarted config does not replay
+    # the shots it already finished.
+    srng = child_rng(meta["master_seed"], args.config_id, 2, done)
+    seed1, seed2 = (int(v) for v in srng.integers(1, SEED_MAX, size=2))
+
+    with open(args.macro_out, "w") as m:
+        w = m.write
+        w(f"# config {args.config_id}: thickness={thickness} um, "
+          f"resuming at row {done}, {len(remaining)} shots to run\n")
+        if not args.verbose_geant4:
+            w("/control/verbose 0\n")
+            w("/run/verbose 0\n")
+            w("/event/verbose 0\n")
+            w("/tracking/verbose 0\n")
+            w("/run/printProgress 0\n")
+        # Thickness MUST precede /run/initialize.
+        w(f"/det/thicknessUm {thickness:.4f}\n")
+        w("/run/initialize\n")
+        w("/run/setCut 1 um\n")
+        w(f"/random/setSeeds {seed1} {seed2}\n")
+        w(f"/sim/beamEnergyMeV {float(cfg['beam_energy_mev']):.6f}\n")
+        w(f"/h5/fileName {args.output_h5}\n")
+        for n in remaining:
+            w(f"/run/beamOn {n}\n")
+
+    print(len(remaining))
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/write.py">
+import os
+
+BASE_DIR = "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation"
+TARGET_DIRS = [os.path.join(BASE_DIR, "scripts")]
+#TARGET_DIRS = [
+#    os.path.join(BASE_DIR, "src"),
+#    os.path.join(BASE_DIR, "include"),
+#    os.path.join(BASE_DIR, "outputs"),
+#]
+
+OUTPUT_FILE = "llm_context.txt"
+
+IGNORE_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf",
+    ".o", ".a", ".so", ".dll", ".exe"
+}
+
+IGNORE_FILES = {".DS_Store", "Thumbs.db"}
+
+
+def build_tree(dirs):
+    tree = ["# Codebase Structure", "```"]
+    for d in dirs:
+        if not os.path.exists(d):
+            tree.append(f"[MISSING] {d}")
+            continue
+
+        tree.append(f"{d}/")
+        for root, _, files in os.walk(d):
+            level = root.replace(d, "").count(os.sep)
+            indent = " " * 4 * (level + 1)
+
+            if root != d:
+                tree.append(f"{' ' * 4 * level}{os.path.basename(root)}/")
+
+            for f in files:
+                ext = os.path.splitext(f)[1].lower()
+                if f in IGNORE_FILES or ext in IGNORE_EXTENSIONS:
+                    continue
+                tree.append(f"{indent}{f}")
+
+    tree.append("```")
+    tree.append("=" * 60)
+    tree.append("")
+    return "\n".join(tree)
+
+
+def main():
+    print("Current working directory:", os.getcwd())
+    print("Output file:", os.path.abspath(OUTPUT_FILE))
+    print()
+
+    for d in TARGET_DIRS:
+        print(f"{d} -> {'FOUND' if os.path.exists(d) else 'MISSING'}")
+
+    total_files = 0
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as outfile:
+        outfile.write(build_tree(TARGET_DIRS))
+
+        for target in TARGET_DIRS:
+            dirname = os.path.basename(target)
+            outfile.write(f"\n\n{'#' * 20}\n")
+            outfile.write(f"# DIRECTORY: {dirname}\n")
+            outfile.write(f"# PATH: {target}\n")
+            outfile.write(f"{'#' * 20}\n\n")
+
+            if not os.path.exists(target):
+                outfile.write(f"[SKIPPED: DIRECTORY NOT FOUND] {target}\n\n")
+                print(f"Skipping missing directory: {target}")
+                continue
+
+            dir_count = 0
+            print(f"\nScanning {dirname}: {target}")
+
+            for root, _, files in os.walk(target):
+                for file in files:
+                    ext = os.path.splitext(file)[1].lower()
+                    if file in IGNORE_FILES or ext in IGNORE_EXTENSIONS:
+                        continue
+
+                    file_path = os.path.join(root, file)
+                    normalized_path = file_path.replace("\\", "/")
+
+                    try:
+                        with open(file_path, "r", encoding="utf-8", errors="ignore") as infile:
+                            outfile.write(f'<file path="{normalized_path}">\n')
+                            outfile.write(infile.read())
+                            outfile.write("\n</file>\n\n")
+                            dir_count += 1
+                            total_files += 1
+                    except Exception as e:
+                        print(f"Skipping {normalized_path}: {e}")
+
+            print(f"  Added {dir_count} files from {dirname}")
+            outfile.write(f"\n# End of directory: {dirname}\n\n")
+
+    print(f"\nDone. Total files written: {total_files}")
+    print(f"Saved to: {os.path.abspath(OUTPUT_FILE)}")
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/llm_context-checkpoint.txt">
+# Codebase Structure
+```
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+[MISSING] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+```
+============================================================
+
+
+####################
+# DIRECTORY: src
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/src
+
+
+
+####################
+# DIRECTORY: include
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/include
+
+
+
+####################
+# DIRECTORY: outputs
+# PATH: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+####################
+
+[SKIPPED: DIRECTORY NOT FOUND] /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/outputs
+
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/make_manifest-checkpoint.py">
+#!/usr/bin/env python3
+"""
+Generate a reproducible manifest of simulation configs.
+A "config" is one PixelSim process: one detector thickness, one output .h5
+file, and SHOTS_PER_CONFIG rows in that file.
+
+Everything is derived from a single --master-seed, so the manifest (and
+therefore the entire dataset) is reproducible from one integer. Regenerating
+the manifest with the same seed and the same --n-configs yields identical
+configs, which is what makes resume-after-preemption safe.
+
+--n-configs specifies configs PER beam energy.
+Total configs produced = n_configs × len(beam_energies_mev).
+
+Usage
+-----
+    python3 make_manifest.py --n-configs 1482 --out-dir ../outputs
+
+With the default five energies (2.0, 2.3, 2.7, 3.12, 3.4 MeV) this produces
+1482 × 5 = 7 410 configs and 7 410 × 540 = 4 001 400 total shots.
+
+Writes:
+    <out-dir>/configs.csv        one row per config
+    <out-dir>/dataset_meta.json  global parameters (read by write_macro.py)
+"""
+import argparse
+import csv
+import json
+import os
+import numpy as np
+
+SEED_MAX = 2**31 - 1  # /random/setSeeds wants positive 32-bit values
+
+
+def child_rng(master_seed: int, *key: int) -> np.random.Generator:
+    """Independent, reproducible RNG stream for a given (energy_idx, config_idx) key."""
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "--n-configs", type=int, required=True,
+        help="configs PER beam energy "
+             "(total configs = n-configs × number-of-energies)",
+    )
+    p.add_argument("--shots-per-config", type=int, default=540)
+    p.add_argument("--master-seed", type=int, default=20260729)
+    p.add_argument(
+        "--elec-min", type=int, default=5000,
+        help="inclusive lower bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-max", type=int, default=8000,
+        help="inclusive upper bound on electrons per shot",
+    )
+    p.add_argument(
+        "--elec-mode", choices=["per_config", "per_shot"], default="per_config",
+        help=(
+            "per_config: one electron count reused by all shots in a config. "
+            "per_shot: redraw for every shot -- gives denser sampling of the "
+            "electron-count axis."
+        ),
+    )
+    p.add_argument("--thick-min", type=float, default=497.0, help="um")
+    p.add_argument("--thick-max", type=float, default=503.0, help="um")
+    p.add_argument(
+        "--beam-energies-mev", type=float, nargs="+",
+        default=[2.0, 2.3, 2.7, 3.12, 3.4],
+        help=(
+            "beam energies in MeV to simulate. One independent block of "
+            "n-configs configs is generated per energy, each with its own "
+            "randomly drawn thickness and electron count. "
+            "(default: 2.0 2.3 2.7 3.12 3.4)"
+        ),
+    )
+    p.add_argument("--out-dir", default="/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs")
+    args = p.parse_args()
+
+    # ------------------------------------------------------------------ checks
+    if args.elec_min > args.elec_max:
+        p.error("--elec-min must not exceed --elec-max")
+    if args.thick_min > args.thick_max:
+        p.error("--thick-min must not exceed --thick-max")
+    if not args.beam_energies_mev:
+        p.error("--beam-energies-mev must contain at least one value")
+
+    os.makedirs(args.out_dir, exist_ok=True)
+
+    n_energies = len(args.beam_energies_mev)
+
+    # ---------------------------------------------------------- build row list
+    rows = []
+    global_cid = 0  # monotonically increasing config_id across all energies
+
+    for eidx, energy in enumerate(args.beam_energies_mev):
+        for local_cid in range(args.n_configs):
+            # RNG keyed on (energy_index, local_config_id) so every
+            # (energy, config) pair is fully independent and reproducible.
+            rng = child_rng(args.master_seed, eidx, local_cid)
+
+            thickness = float(rng.uniform(args.thick_min, args.thick_max))
+
+            if args.elec_mode == "per_config":
+                n_elec = int(rng.integers(args.elec_min, args.elec_max + 1))
+            else:
+                n_elec = -1  # drawn per shot inside write_macro.py
+
+            rows.append({
+                "config_id":       global_cid,
+                "energy_index":    eidx,          # 0-based index into beam_energies_mev
+                "beam_energy_mev": energy,         # explicit label for .h5 metadata
+                "thickness_um":    round(thickness, 4),
+                "n_electrons":     n_elec,
+            })
+            global_cid += 1
+
+    # --------------------------------------------------------------- write CSV
+    csv_path = os.path.join(args.out_dir, "configs.csv")
+    fieldnames = [
+        "config_id", "energy_index", "beam_energy_mev",
+        "thickness_um", "n_electrons",
+    ]
+    with open(csv_path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows)
+
+    # ------------------------------------------------------------- write meta
+    meta = vars(args).copy()
+    meta.pop("out_dir")
+    meta["n_energies"]    = n_energies
+    meta["total_configs"] = args.n_configs * n_energies
+    meta["total_shots"]   = args.n_configs * n_energies * args.shots_per_config
+
+    meta_path = os.path.join(args.out_dir, "dataset_meta.json")
+    with open(meta_path, "w") as f:
+        json.dump(meta, f, indent=2)
+
+    # --------------------------------------------------------------- summary
+    print(
+        f"wrote {csv_path}  "
+        f"({len(rows)} configs: "
+        f"{n_energies} energies × {args.n_configs} configs each)"
+    )
+    print(f"wrote {meta_path}")
+    print(f"beam energies (MeV): {args.beam_energies_mev}")
+    print(f"total configs : {meta['total_configs']:,}")
+    print(f"total shots   : {meta['total_shots']:,}")
+
+    if args.elec_mode == "per_config":
+        counts = [r["n_electrons"] for r in rows]
+        print(f"distinct electron counts sampled: {len(set(counts))}")
+        zeros = sum(1 for c in counts if c == 0)
+        if zeros:
+            print(
+                f"WARNING: {zeros} config(s) drew 0 electrons -> "
+                f"{zeros * args.shots_per_config} byte-identical empty rows"
+            )
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/run_config-checkpoint.sh">
+#!/bin/bash
+# Run one config: claim it, generate its macro (skipping shots already
+# written), launch PixelSim, release the claim.
+#
+#   ./run_config.sh <config_id>
+#
+# Exit codes:
+#   0  did the work, or nothing to do, or another worker owns it
+#   >0 PixelSim itself failed
+#
+# The claim is an atomically-created lock directory next to the output file.
+# It exists so that overlapping submissions -- two arrays, or a resubmit while
+# the previous array is still draining -- can never have two processes
+# appending to the same .h5 at once. That would corrupt the file.
+#
+# Environment (all optional):
+#   PROJECT_DIR     path containing build/ and outputs/
+#   META_DIR        directory with configs.csv + dataset_meta.json
+#   SHOT_DIR        where per-config .h5 files land
+#   LOCK_STALE_MIN  age (minutes) at which a lock with no live job is reaped
+
+set -euo pipefail
+
+CONFIG_ID="${1:?usage: run_config.sh <config_id>}"
+
+SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+LOCK_STALE_MIN="${LOCK_STALE_MIN:-360}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+PADDED=$(printf "%06d" "${CONFIG_ID}")
+OUT_H5="${SHOT_DIR}/config_${PADDED}.h5"
+MACRO="${MACRO_DIR}/config_${PADDED}.mac"
+LOCK="${SHOT_DIR}/config_${PADDED}.lock"
+
+mkdir -p "${SHOT_DIR}" "${MACRO_DIR}"
+
+# --- claim -----------------------------------------------------------------
+# mkdir is atomic on POSIX and on Lustre, so exactly one worker wins.
+claim() {
+    if mkdir "${LOCK}" 2>/dev/null; then
+        printf '%s\n%s\n%s\n' "${SLURM_JOB_ID:-$$}" "$(hostname)" "$(date -Is)" \
+            > "${LOCK}/owner"
+        return 0
+    fi
+    return 1
+}
+
+if ! claim; then
+    # Is the holder still alive? A preempted job leaves its lock behind.
+    #
+    # Reap ONLY on positive evidence that the owner is gone. An inconclusive
+    # check (squeue missing, unreadable owner file, squeue erroring) must fall
+    # through to "assume alive" -- guessing the other way lets two processes
+    # append to the same .h5 and corrupts it.
+    OWNER=$(head -1 "${LOCK}/owner" 2>/dev/null || echo "")
+    OWNER_CONFIRMED_GONE=0
+    if [ -n "${OWNER}" ] && command -v squeue >/dev/null 2>&1; then
+        if ALIVE=$(squeue -h -j "${OWNER%%_*}" -o "%i" 2>/dev/null); then
+            [ -z "${ALIVE}" ] && OWNER_CONFIRMED_GONE=1
+        fi
+    fi
+    STALE_BY_AGE=$(find "${LOCK}" -maxdepth 0 -mmin "+${LOCK_STALE_MIN}" 2>/dev/null || true)
+
+    if [ "${OWNER_CONFIRMED_GONE}" -eq 1 ] || [ -n "${STALE_BY_AGE}" ]; then
+        echo "[config ${CONFIG_ID}] reaping stale lock (owner=${OWNER:-unknown})"
+        rm -rf "${LOCK}"
+        claim || { echo "[config ${CONFIG_ID}] lost the race, skipping"; exit 0; }
+    else
+        echo "[config ${CONFIG_ID}] held by job ${OWNER}, skipping"
+        exit 0
+    fi
+fi
+
+# Release on normal exit AND on preemption (SLURM sends SIGTERM first).
+trap 'rm -rf "${LOCK}"' EXIT TERM INT
+
+# --- work ------------------------------------------------------------------
+N_TO_RUN=$(python3 "${SCRIPT_DIR}/write_macro.py" \
+    --meta-dir "${META_DIR}" \
+    --config-id "${CONFIG_ID}" \
+    --output-h5 "${OUT_H5}" \
+    --macro-out "${MACRO}")
+
+if [ "${N_TO_RUN}" -eq 0 ]; then
+    echo "[config ${CONFIG_ID}] already complete, skipping"
+    exit 0
+fi
+
+echo "[config ${CONFIG_ID}] running ${N_TO_RUN} shot(s) -> ${OUT_H5}"
+cd "${BUILD_DIR}"
+# Deliberately not `exec`: that would replace the shell and the EXIT trap
+# would never fire, leaking the lock.
+./PixelSim "${MACRO}"
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/merge_shots-checkpoint.py">
+#!/usr/bin/env python3
+"""
+Present all per-config .h5 files as one file.
+
+Two modes:
+
+  --mode vds   (default)  Build an HDF5 Virtual Dataset. Instant, zero extra
+                          bytes, reads exactly like a real concatenated file.
+                          The per-config files must stay where they are; do
+                          NOT delete them.
+
+  --mode copy             Physically concatenate into one self-contained file.
+                          Costs a full second copy of the dataset and hours of
+                          I/O at 10^5 shots. Use only if the output has to
+                          leave the filesystem as a single artefact.
+
+Both modes verify every source file and skip (with a warning) any that is
+corrupt or has mismatched geometry.
+
+Usage
+-----
+    python3 merge_shots.py --inputs ../outputs/shots \
+                           --output ../outputs/epix_training_data.h5
+"""
+
+import argparse
+import glob
+import os
+import sys
+
+import h5py
+import numpy as np
+
+STACKS = {"EdepMap": "f4", "EntryMap": "u2"}
+COLUMNS = {"num_electrons": "i4",
+           "beam_energy_MeV": "f4",
+           "detector_thickness_um": "f4"}
+ALL_KEYS = list(STACKS) + list(COLUMNS)
+
+
+def inspect(paths):
+    """Return (usable_sources, ny, nx, total_rows)."""
+    usable, ny, nx, total = [], None, None, 0
+    for p in paths:
+        try:
+            with h5py.File(p, "r") as f:
+                missing = [k for k in ALL_KEYS if k not in f]
+                if missing:
+                    print(f"[skip] {os.path.basename(p)}: missing {missing}",
+                          file=sys.stderr)
+                    continue
+                n = min(int(f[k].shape[0]) for k in ALL_KEYS)
+                if n == 0:
+                    print(f"[skip] {os.path.basename(p)}: no rows",
+                          file=sys.stderr)
+                    continue
+                fny, fnx = f["EdepMap"].shape[1:3]
+                if ny is None:
+                    ny, nx = int(fny), int(fnx)
+                elif (int(fny), int(fnx)) != (ny, nx):
+                    print(f"[skip] {os.path.basename(p)}: geometry "
+                          f"{fny}x{fnx} != {ny}x{nx}", file=sys.stderr)
+                    continue
+        except Exception as e:
+            print(f"[skip] {os.path.basename(p)}: unreadable ({e})",
+                  file=sys.stderr)
+            continue
+        usable.append((p, n))
+        total += n
+    return usable, ny, nx, total
+
+
+def build_vds(sources, ny, nx, out_path):
+    layouts = {}
+    for name, dt in STACKS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources), ny, nx), dtype=np.dtype(dt))
+    for name, dt in COLUMNS.items():
+        layouts[name] = h5py.VirtualLayout(
+            shape=(sum(n for _, n in sources),), dtype=np.dtype(dt))
+
+    offset = 0
+    for path, n in sources:
+        rel = os.path.relpath(path, os.path.dirname(os.path.abspath(out_path)))
+        for name in STACKS:
+            src = h5py.VirtualSource(rel, name, shape=(n, ny, nx))
+            layouts[name][offset:offset + n, :, :] = src
+        for name in COLUMNS:
+            src = h5py.VirtualSource(rel, name, shape=(n,))
+            layouts[name][offset:offset + n] = src
+        offset += n
+
+    with h5py.File(out_path, "w") as f:
+        for name, layout in layouts.items():
+            f.create_virtual_dataset(name, layout)
+        f.attrs["ny"], f.attrs["nx"] = ny, nx
+        f.attrs["n_source_files"] = len(sources)
+        f.attrs["layout"] = "virtual"
+    return offset
+
+
+def build_copy(sources, ny, nx, out_path, chunk_rows=64):
+    total = sum(n for _, n in sources)
+    with h5py.File(out_path, "w") as out:
+        dsets = {}
+        for name, dt in STACKS.items():
+            dsets[name] = out.create_dataset(
+                name, shape=(total, ny, nx), dtype=dt,
+                chunks=(1, ny, nx), compression="gzip", compression_opts=4,
+                shuffle=True)
+        for name, dt in COLUMNS.items():
+            dsets[name] = out.create_dataset(name, shape=(total,), dtype=dt)
+
+        offset = 0
+        for i, (path, n) in enumerate(sources, 1):
+            with h5py.File(path, "r") as src:
+                for start in range(0, n, chunk_rows):
+                    stop = min(start + chunk_rows, n)
+                    for name in ALL_KEYS:
+                        dsets[name][offset + start:offset + stop] = \
+                            src[name][start:stop]
+            offset += n
+            if i % 25 == 0 or i == len(sources):
+                print(f"  {i}/{len(sources)} files, {offset:,}/{total:,} rows")
+
+        out.attrs["ny"], out.attrs["nx"] = ny, nx
+        out.attrs["n_source_files"] = len(sources)
+        out.attrs["layout"] = "copy"
+    return total
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--inputs", required=True,
+                   help="directory of per-config .h5 files (or a glob)")
+    p.add_argument("--output", required=True)
+    p.add_argument("--mode", choices=["vds", "copy"], default="vds")
+    args = p.parse_args()
+
+    pattern = (os.path.join(args.inputs, "*.h5")
+               if os.path.isdir(args.inputs) else args.inputs)
+    paths = sorted(glob.glob(pattern))
+    if not paths:
+        raise SystemExit(f"no .h5 files matched {pattern}")
+
+    print(f"inspecting {len(paths)} file(s)...")
+    sources, ny, nx, total = inspect(paths)
+    if not sources:
+        raise SystemExit("no usable source files")
+
+    print(f"usable: {len(sources)} file(s), {total:,} shots, "
+          f"{ny}x{nx} pixels")
+
+    if args.mode == "vds":
+        n = build_vds(sources, ny, nx, args.output)
+        print(f"wrote virtual dataset {args.output} ({n:,} rows)")
+        print("NOTE: the per-config files are still required; do not delete "
+              "or move them.")
+    else:
+        est_gb = total * ny * nx * 6 / 1e9
+        print(f"copying (~{est_gb:.1f} GB uncompressed)...")
+        n = build_copy(sources, ny, nx, args.output)
+        print(f"wrote {args.output} ({n:,} rows)")
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/check_resources-checkpoint.sh">
+#!/bin/bash
+# Print everything you need to size a submission on S3DF. Run on an
+# interactive node (sdfiana*/sdflogin*), not in a batch job.
+#
+#   ./check_resources.sh [partition]
+
+PART="${1:-milano}"
+
+hr() { printf '\n\033[1m== %s ==\033[0m\n' "$1"; }
+
+hr "Accounts (repos) you can charge, and their QOS"
+# The 'account' column is what goes in --account. Anything other than the bare
+# facility name (lcls:default) is a real repo with an allocation behind it.
+sacctmgr -n show associations user="$USER" \
+    format=Cluster,Account,Partition,QOS%40,GrpTRES%30,MaxJobs,MaxSubmit -p \
+    2>/dev/null | sed 's/|/  /g'
+
+hr "QOS definitions (priority, per-user caps, preemption behaviour)"
+sacctmgr -n show qos \
+    format=Name%16,Priority,Preempt%20,PreemptMode%12,Flags%20,MaxTRESPU%28,MaxJobsPU \
+    2>/dev/null | grep -Ei 'name|normal|preempt|scaveng' || \
+sacctmgr show qos format=Name%16,Priority,Preempt%20,Flags%20,MaxTRESPU%28
+
+hr "Partition $PART: size and what is free right now"
+# %C is allocated/idle/other/total CPUs -- the 'idle' number is roughly what
+# a preemptable job can absorb immediately.
+sinfo -p "$PART" -o "%20P %6a %10l %6D %6t %20C %10m"
+echo
+echo -n "total nodes/cores in $PART: "
+sinfo -h -p "$PART" -o "%D %c" | awk '{n+=$1; c+=$1*$2} END {print n" nodes, "c" cores"}'
+
+hr "How much of $PART is idle vs. running preemptable work"
+squeue -h -p "$PART" -t R -o "%C %q" | \
+    awk '{tot+=$1; if ($2 ~ /preempt|scaveng/) pre+=$1}
+         END {printf "running: %d cores total, %d of them preemptable\n", tot, pre}'
+
+hr "What YOU are currently using"
+squeue -h -u "$USER" -t R -o "%C" | \
+    awk '{n++; c+=$1} END {printf "%d running jobs, %d cores\n", n+0, c+0}'
+squeue -h -u "$USER" -t PD -o "%i" | wc -l | xargs echo "pending jobs:"
+
+hr "Scheduler limits that cap array size"
+scontrol show config | grep -E "MaxArraySize|MaxJobCount|MaxSubmitJobs|DefMemPerCPU|SchedulerParameters" \
+    | sed 's/^/  /'
+
+hr "OS_VER constraint cost, if you are using it"
+sinfo -h -p "$PART" -o "%D %f" | tr ',' '\n' | grep -c "OS_VER:8.6" \
+    | xargs echo "  node groups advertising OS_VER:8.6:"
+echo "  (compare against the node count above; a constraint that matches few"
+echo "   nodes will throttle a large array badly)"
+
+hr "Fair-share standing (low usage -> higher priority)"
+sshare -U -u "$USER" 2>/dev/null | head -20
+
+hr "Storage headroom for the output"
+for D in "${OUTPUT_DIR:-$PWD}" "/sdf/data" "$HOME"; do
+    [ -d "$D" ] && df -h "$D" 2>/dev/null | tail -1 | awk -v d="$D" '{print "  "d": "$4" free of "$2}'
+done
+command -v lfs >/dev/null && lfs quota -h -u "$USER" /sdf/data 2>/dev/null
+
+cat <<'NOTE'
+
+== Reading this ==
+* Compute allocation quotas live in Coact (https://coact.slac.stanford.edu),
+  not in Slurm -- that is where you see how much of your repo's allocation is
+  left. `sacctmgr` shows the caps, Coact shows the burn-down.
+* Three stances exist per repo: reservation, allocation (--account
+  lcls:<repo>, no --qos), and preemptable (--qos preemptable). The bare
+  lcls / lcls:default account is preemptable-only.
+* Idle cores in the %C column are what a preemptable array can pick up
+  immediately. Submitting more array tasks than that is still fine -- they
+  queue and backfill as capacity frees up.
+NOTE
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/submit_sims-checkpoint.slurm">
+#!/bin/bash
+#SBATCH --account=lcls:prjuedepix26
+#SBATCH --partition=milano
+#SBATCH --qos=normal
+#
+#SBATCH --job-name=ePix_sims
+#SBATCH --output=logs/sim-%A_%a.out
+#SBATCH --error=logs/sim-%A_%a.err
+#
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=20          # ← up from 1
+#SBATCH --mem-per-cpu=2g            # 2g × 20 = 40g per task; adjust if sims need more/less
+#
+#SBATCH --time=0-08:00:00
+#SBATCH --array=0-99                # 100 tasks × 20 sub-workers = 2000 parallel sims
+#
+##SBATCH --constraint=OS_VER:8.6
+
+set -uo pipefail
+
+# ---------------------------------------------------------------------------
+N_CONFIGS="${N_CONFIGS:-1840}"
+TIME_BUDGET_MIN="${TIME_BUDGET_MIN:-450}"
+WORKERS_PER_TASK="${WORKERS_PER_TASK:-20}"   # ← must match --cpus-per-task
+# ---------------------------------------------------------------------------
+
+export SCRATCH_DIR="${SCRATCH_DIR:-/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv}"
+export PROJECT_DIR="${PROJECT_DIR:-$HOME/SULI2026/ePix_Simulation/Data_Generation}"
+export BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build}"
+export OUTPUT_DIR="${OUTPUT_DIR:-${SCRATCH_DIR}/outputs/08072026-dense}"
+export META_DIR="${META_DIR:-${OUTPUT_DIR}}"
+export SHOT_DIR="${SHOT_DIR:-${OUTPUT_DIR}/shots}"
+export MACRO_DIR="${MACRO_DIR:-${OUTPUT_DIR}/macros}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p logs "${SHOT_DIR}" "${MACRO_DIR}"
+
+TASK="${SLURM_ARRAY_TASK_ID:-0}"
+DEADLINE=$(( $(date +%s) + TIME_BUDGET_MIN * 60 ))
+
+echo "task ${TASK} on $(hostname): spawning ${WORKERS_PER_TASK} sub-workers," \
+     "budget ${TIME_BUDGET_MIN} min, start $(date -Is)"
+
+# ---------------------------------------------------------------------------
+# Sub-worker function.
+#   GLOBAL_ID : unique index across ALL tasks × sub-workers
+#               (task * WORKERS_PER_TASK + w), used only to spread queue offsets
+#   TMPFILE   : where this worker writes its final config count (for summing)
+#
+# The atomic claiming inside run_config.sh guarantees no two sub-workers
+# (within this task OR across tasks) double-run the same config.
+# ---------------------------------------------------------------------------
+run_worker() {
+    local GLOBAL_ID=$1
+    local TMPFILE=$2
+    local OFFSET=$(( (GLOBAL_ID * 7919) % N_CONFIGS ))
+    local DONE=0
+
+    echo "  [w${GLOBAL_ID}] start, queue offset ${OFFSET}/${N_CONFIGS}"
+
+    for K in $(seq 0 $(( N_CONFIGS - 1 ))); do
+        if [ "$(date +%s)" -ge "${DEADLINE}" ]; then
+            echo "  [w${GLOBAL_ID}] time budget reached, stopping cleanly"
+            break
+        fi
+        CID=$(( (OFFSET + K) % N_CONFIGS ))
+        if "${PROJECT_DIR}/scripts/run_config.sh" "${CID}"; then
+            DONE=$(( DONE + 1 ))
+        else
+            echo "  [w${GLOBAL_ID}] [warn] config ${CID} exited non-zero; continuing" >&2
+        fi
+    done
+
+    echo "  [w${GLOBAL_ID}] finished, ran ${DONE} config(s)"
+    echo "${DONE}" > "${TMPFILE}"
+}
+
+# ---------------------------------------------------------------------------
+# Spawn WORKERS_PER_TASK sub-workers in parallel
+# ---------------------------------------------------------------------------
+PIDS=()
+TMPFILES=()
+for W in $(seq 0 $(( WORKERS_PER_TASK - 1 ))); do
+    GLOBAL_ID=$(( TASK * WORKERS_PER_TASK + W ))
+    TMPFILE=$(mktemp)
+    TMPFILES+=("${TMPFILE}")
+    run_worker "${GLOBAL_ID}" "${TMPFILE}" &
+    PIDS+=($!)
+done
+
+# Wait for every sub-worker to finish
+for PID in "${PIDS[@]}"; do
+    wait "${PID}"
+done
+
+# Sum configs touched across all sub-workers
+TOTAL=0
+for F in "${TMPFILES[@]}"; do
+    TOTAL=$(( TOTAL + $(<"${F}") ))
+    rm -f "${F}"
+done
+
+echo "task ${TASK}: all ${WORKERS_PER_TASK} sub-workers done," \
+     "total configs run = ${TOTAL}, $(date -Is)"
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/write_macro-checkpoint.py">
+#!/usr/bin/env python3
+"""
+Write the Geant4 macro for one config, skipping shots already in the output.
+
+Prints the number of shots the macro will run to stdout (0 means the config is
+already complete and PixelSim should not be launched at all).
+
+Usage
+-----
+    n=$(python3 write_macro.py --meta-dir ../outputs --config-id 17 \
+                               --output-h5 ../outputs/shots/config_000017.h5 \
+                               --macro-out ./macros/config_000017.mac)
+    [ "$n" -gt 0 ] && ./PixelSim ./macros/config_000017.mac
+"""
+
+import argparse
+import csv
+import json
+import os
+import sys
+
+import numpy as np
+
+SEED_MAX = 2**31 - 1
+
+
+def child_rng(master_seed, *key):
+    return np.random.default_rng(
+        np.random.SeedSequence(entropy=master_seed, spawn_key=tuple(key))
+    )
+
+
+def existing_rows(path):
+    """Rows already written to the output file (0 if absent/unreadable)."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return 0
+    try:
+        import h5py
+        with h5py.File(path, "r") as f:
+            # All five datasets grow together; the shortest bounds what is
+            # trustworthy. In practice they are equal.
+            return min(int(f[k].shape[0]) for k in
+                       ("EdepMap", "EntryMap", "num_electrons",
+                        "beam_energy_MeV", "detector_thickness_um"))
+    except Exception as e:  # corrupt or partially written -> start over
+        print(f"# could not read {path} ({e}); regenerating from scratch",
+              file=sys.stderr)
+        os.remove(path)
+        return 0
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--meta-dir", required=True,
+                   help="directory holding configs.csv and dataset_meta.json")
+    p.add_argument("--config-id", type=int, required=True)
+    p.add_argument("--output-h5", required=True)
+    p.add_argument("--macro-out", required=True)
+    p.add_argument("--verbose-geant4", action="store_true",
+                   help="keep Geant4's default chatter (off by default: at "
+                        "540 runs per process the log dominates the I/O)")
+    args = p.parse_args()
+
+    with open(os.path.join(args.meta_dir, "dataset_meta.json")) as f:
+        meta = json.load(f)
+
+    cfg = None
+    with open(os.path.join(args.meta_dir, "configs.csv")) as f:
+        for row in csv.DictReader(f):
+            if int(row["config_id"]) == args.config_id:
+                cfg = row
+                break
+    if cfg is None:
+        raise SystemExit(f"config_id {args.config_id} not in configs.csv")
+
+    thickness = float(cfg["thickness_um"])
+    shots = int(meta["shots_per_config"])
+
+    # --- electron counts for every shot in this config ---------------------
+    if meta["elec_mode"] == "per_config":
+        n_elec = [int(cfg["n_electrons"])] * shots
+    else:
+        rng = child_rng(meta["master_seed"], args.config_id, 1)
+        n_elec = rng.integers(meta["elec_min"], meta["elec_max"] + 1,
+                              size=shots).tolist()
+
+    # Geant4 treats /run/beamOn 0 as a "fake run": the event loop is skipped
+    # AND so are BeginOfRunAction/EndOfRunAction, so no row would be written
+    # and the file would silently come up short. Clamp to 1. See README --
+    # if you want genuinely empty frames, add them deliberately rather than
+    # letting them fall out of the uniform draw.
+    n_clamped = sum(1 for n in n_elec if n < 1)
+    n_elec = [max(1, int(n)) for n in n_elec]
+    if n_clamped:
+        print(f"# clamped {n_clamped} shot(s) from 0 to 1 electron",
+              file=sys.stderr)
+
+    done = existing_rows(args.output_h5)
+    remaining = n_elec[done:]
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.macro_out)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.output_h5)), exist_ok=True)
+
+    if not remaining:
+        # Nothing to do; still emit a macro so the file path is stable.
+        with open(args.macro_out, "w") as m:
+            m.write("# config already complete\n")
+        print(0)
+        return
+
+    # Seed depends on the resume point, so a restarted config does not replay
+    # the shots it already finished.
+    srng = child_rng(meta["master_seed"], args.config_id, 2, done)
+    seed1, seed2 = (int(v) for v in srng.integers(1, SEED_MAX, size=2))
+
+    with open(args.macro_out, "w") as m:
+        w = m.write
+        w(f"# config {args.config_id}: thickness={thickness} um, "
+          f"resuming at row {done}, {len(remaining)} shots to run\n")
+        if not args.verbose_geant4:
+            w("/control/verbose 0\n")
+            w("/run/verbose 0\n")
+            w("/event/verbose 0\n")
+            w("/tracking/verbose 0\n")
+            w("/run/printProgress 0\n")
+        # Thickness MUST precede /run/initialize.
+        w(f"/det/thicknessUm {thickness:.4f}\n")
+        w("/run/initialize\n")
+        w("/run/setCut 1 um\n")
+        w(f"/random/setSeeds {seed1} {seed2}\n")
+        w(f"/sim/beamEnergyMeV {float(cfg['beam_energy_mev']):.6f}\n")
+        w(f"/h5/fileName {args.output_h5}\n")
+        for n in remaining:
+            w(f"/run/beamOn {n}\n")
+
+    print(len(remaining))
+
+
+if __name__ == "__main__":
+    main()
+
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/write-checkpoint.py">
+import os
+
+BASE_DIR = "/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation"
+TARGET_DIRS = [os.path.join(BASE_DIR, "scripts")]
+#TARGET_DIRS = [
+#    os.path.join(BASE_DIR, "src"),
+#    os.path.join(BASE_DIR, "include"),
+#    os.path.join(BASE_DIR, "outputs"),
+#]
+
+OUTPUT_FILE = "llm_context.txt"
+
+IGNORE_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf",
+    ".o", ".a", ".so", ".dll", ".exe"
+}
+
+IGNORE_FILES = {".DS_Store", "Thumbs.db"}
+
+
+def build_tree(dirs):
+    tree = ["# Codebase Structure", "```"]
+    for d in dirs:
+        if not os.path.exists(d):
+            tree.append(f"[MISSING] {d}")
+            continue
+
+        tree.append(f"{d}/")
+        for root, _, files in os.walk(d):
+            level = root.replace(d, "").count(os.sep)
+            indent = " " * 4 * (level + 1)
+
+            if root != d:
+                tree.append(f"{' ' * 4 * level}{os.path.basename(root)}/")
+
+            for f in files:
+                ext = os.path.splitext(f)[1].lower()
+                if f in IGNORE_FILES or ext in IGNORE_EXTENSIONS:
+                    continue
+                tree.append(f"{indent}{f}")
+
+    tree.append("```")
+    tree.append("=" * 60)
+    tree.append("")
+    return "\n".join(tree)
+
+
+def main():
+    print("Current working directory:", os.getcwd())
+    print("Output file:", os.path.abspath(OUTPUT_FILE))
+    print()
+
+    for d in TARGET_DIRS:
+        print(f"{d} -> {'FOUND' if os.path.exists(d) else 'MISSING'}")
+
+    total_files = 0
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as outfile:
+        outfile.write(build_tree(TARGET_DIRS))
+
+        for target in TARGET_DIRS:
+            dirname = os.path.basename(target)
+            outfile.write(f"\n\n{'#' * 20}\n")
+            outfile.write(f"# DIRECTORY: {dirname}\n")
+            outfile.write(f"# PATH: {target}\n")
+            outfile.write(f"{'#' * 20}\n\n")
+
+            if not os.path.exists(target):
+                outfile.write(f"[SKIPPED: DIRECTORY NOT FOUND] {target}\n\n")
+                print(f"Skipping missing directory: {target}")
+                continue
+
+            dir_count = 0
+            print(f"\nScanning {dirname}: {target}")
+
+            for root, _, files in os.walk(target):
+                for file in files:
+                    ext = os.path.splitext(file)[1].lower()
+                    if file in IGNORE_FILES or ext in IGNORE_EXTENSIONS:
+                        continue
+
+                    file_path = os.path.join(root, file)
+                    normalized_path = file_path.replace("\\", "/")
+
+                    try:
+                        with open(file_path, "r", encoding="utf-8", errors="ignore") as infile:
+                            outfile.write(f'<file path="{normalized_path}">\n')
+                            outfile.write(infile.read())
+                            outfile.write("\n</file>\n\n")
+                            dir_count += 1
+                            total_files += 1
+                    except Exception as e:
+                        print(f"Skipping {normalized_path}: {e}")
+
+            print(f"  Added {dir_count} files from {dirname}")
+            outfile.write(f"\n# End of directory: {dirname}\n\n")
+
+    print(f"\nDone. Total files written: {total_files}")
+    print(f"Saved to: {os.path.abspath(OUTPUT_FILE)}")
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/.ipynb_checkpoints/merge_epix_shots-checkpoint.slurm">
+#!/bin/bash
+#------------------------------------------------------------
+# SLURM batch script — merge ePix simulation shots (copy mode)
+#------------------------------------------------------------
+#SBATCH --job-name=merge_epix_shots
+#SBATCH --account=lcls:ued1015999          # S3DF account / repo
+#SBATCH --partition=milano                 # CPU partition at S3DF
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4                  # h5py/gzip can use a few threads
+#SBATCH --mem=64G                          # headroom for HDF5 chunk buffering
+#SBATCH --time=24:00:00                    # 24 h wall-clock; adjust if needed
+#SBATCH --output=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.out
+#SBATCH --error=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/logs/merge_shots_%j.err
+
+# ── Paths ────────────────────────────────────────────────────
+SHOTS_DIR=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/outputs/08052026/shots/
+OUTPUT_FILE=/sdf/scratch/lcls/ds/ued/ued1015999/scratch/dhruv/data/epix_sim_dataset_08052026.h5
+SCRIPT=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Data_Generation/scripts/merge_shots.py
+
+# ── Safety checks ────────────────────────────────────────────
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+mkdir -p "$(dirname "${SBATCH_OUTPUT:-/dev/null}")"   # create logs dir
+
+echo "=============================="
+echo "Job ID      : $SLURM_JOB_ID"
+echo "Node        : $SLURMD_NODENAME"
+echo "Start time  : $(date)"
+echo "Shots dir   : $SHOTS_DIR"
+echo "Output file : $OUTPUT_FILE"
+echo "=============================="
+
+# ── Run ──────────────────────────────────────────────────────
+/sdf/home/d/dhruvshr/miniconda3/bin/python "$SCRIPT" \
+    --inputs  "$SHOTS_DIR" \
+    --output  "$OUTPUT_FILE" \
+    --mode    copy
+
+EXIT_CODE=$?
+echo "=============================="
+echo "End time  : $(date)"
+echo "Exit code : $EXIT_CODE"
+echo "=============================="
+exit $EXIT_CODE
+</file>
+
+
+# End of directory: scripts
+

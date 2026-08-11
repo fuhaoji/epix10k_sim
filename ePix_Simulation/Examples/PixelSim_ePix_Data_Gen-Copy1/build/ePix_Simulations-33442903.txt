@@ -1,0 +1,141 @@
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 3 nodes, setting nnodes to 1
+srun: Step created for StepId=33442903.20
+srun: Step created for StepId=33442903.22
+srun: Step created for StepId=33442903.21
+srun: Step created for StepId=33442903.23
+srun: Step created for StepId=33442903.24
+srun: Step created for StepId=33442903.25
+srun: Step created for StepId=33442903.26
+srun: Step created for StepId=33442903.27
+srun: Step created for StepId=33442903.28
+srun: Step created for StepId=33442903.29
+srun: Step created for StepId=33442903.30
+srun: Step created for StepId=33442903.31
+srun: Step created for StepId=33442903.32
+srun: Step created for StepId=33442903.33
+srun: Step created for StepId=33442903.34
+srun: Step created for StepId=33442903.35
+srun: Step created for StepId=33442903.36
+srun: Step created for StepId=33442903.37
+srun: Step created for StepId=33442903.38
+srun: Step created for StepId=33442903.39
+srun: Step created for StepId=33442903.40
+srun: Step created for StepId=33442903.41
+srun: Step created for StepId=33442903.42
+srun: Step created for StepId=33442903.43
+srun: Step created for StepId=33442903.44
+srun: Step created for StepId=33442903.45
+srun: Step created for StepId=33442903.46
+srun: Step created for StepId=33442903.47
+srun: Step created for StepId=33442903.48
+srun: Step created for StepId=33442903.49
+srun: Step created for StepId=33442903.50
+srun: Step created for StepId=33442903.51
+srun: Step created for StepId=33442903.52
+srun: Step created for StepId=33442903.53
+srun: Step created for StepId=33442903.54
+srun: Step created for StepId=33442903.55
+srun: Step created for StepId=33442903.56
+srun: Step created for StepId=33442903.57
+srun: Step created for StepId=33442903.58
+srun: Step created for StepId=33442903.59
+srun: Step created for StepId=33442903.60
+srun: Step created for StepId=33442903.61
+srun: Step created for StepId=33442903.62
+srun: Step created for StepId=33442903.63
+srun: Step created for StepId=33442903.64
+srun: Step created for StepId=33442903.65
+srun: Step created for StepId=33442903.66
+srun: Step created for StepId=33442903.67
+srun: Step created for StepId=33442903.68
+srun: Step created for StepId=33442903.69
+srun: Step created for StepId=33442903.70
+srun: Step created for StepId=33442903.71
+srun: Step created for StepId=33442903.72
+srun: Step created for StepId=33442903.73
+srun: Step created for StepId=33442903.74
+srun: Step created for StepId=33442903.75
+srun: Step created for StepId=33442903.76
+srun: Step created for StepId=33442903.77
+srun: Step created for StepId=33442903.78
+srun: Step created for StepId=33442903.79
+python3: can't open file '/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/../scripts/merge_shots.py': [Errno 2] No such file or directory

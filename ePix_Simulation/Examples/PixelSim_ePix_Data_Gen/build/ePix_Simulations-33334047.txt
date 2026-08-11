@@ -1,0 +1,220 @@
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: warning: can't run 1 processes on 2 nodes, setting nnodes to 1
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.20
+srun: Step created for StepId=33334047.21
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.22
+srun: Step created for StepId=33334047.23
+srun: error: sdfmilan271: task 0: Segmentation fault
+srun: error: sdfmilan271: task 0: Segmentation fault
+srun: Step created for StepId=33334047.24
+srun: Step created for StepId=33334047.25
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.26
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.28
+srun: Step created for StepId=33334047.29
+srun: Step created for StepId=33334047.30
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.27
+srun: Step created for StepId=33334047.31
+srun: Step created for StepId=33334047.34
+srun: Step created for StepId=33334047.32
+srun: Step created for StepId=33334047.35
+srun: Step created for StepId=33334047.38
+srun: Step created for StepId=33334047.36
+srun: Step created for StepId=33334047.37
+srun: Step created for StepId=33334047.33
+srun: Step created for StepId=33334047.39
+srun: Step created for StepId=33334047.40
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.41
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.42
+srun: Step created for StepId=33334047.43
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.45
+srun: Step created for StepId=33334047.44
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.46
+srun: Step created for StepId=33334047.47
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.48
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.49
+srun: Step created for StepId=33334047.50
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.51
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.52
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.53
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.54
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.55
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.56
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.57
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.58
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.59
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.60
+srun: Step created for StepId=33334047.62
+srun: Step created for StepId=33334047.61
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.63
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.64
+srun: Step created for StepId=33334047.65
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.66
+srun: Step created for StepId=33334047.67
+srun: Step created for StepId=33334047.68
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.69
+srun: Step created for StepId=33334047.70
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.71
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.72
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.73
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.74
+srun: Step created for StepId=33334047.75
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: Step created for StepId=33334047.76
+srun: Step created for StepId=33334047.77
+srun: error: sdfmilan271: task 0: Segmentation fault
+srun: error: sdfmilan271: task 0: Segmentation fault
+srun: Step created for StepId=33334047.78
+srun: Step created for StepId=33334047.79
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan270: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)
+srun: error: sdfmilan271: task 0: Segmentation fault (core dumped)

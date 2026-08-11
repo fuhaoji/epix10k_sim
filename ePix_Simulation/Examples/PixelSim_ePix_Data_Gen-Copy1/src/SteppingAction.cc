@@ -26,11 +26,10 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
     G4ThreeVector postPos = step->GetPostStepPoint()->GetPosition();
     G4ThreeVector midPos  = 0.5 * (prePos + postPos);
 
-    // Fill the 2D energy deposition map directly (no buffering, no
-    // G4AnalysisManager — goes straight into RunAction's in-memory array).
-    fEventAction->FillEdepMap(midPos.x(), midPos.y(), edep / keV);
+    // Straight into the in-memory EdepMap (converted to keV downstream)
+    fEventAction->AddEdepHit(midPos.x(), midPos.y(), edep);
 
-    // Accumulate event-level totals for QC stats
+    // Accumulate event-level totals
     G4int parentID = step->GetTrack()->GetParentID();
     fEventAction->AccumulateEdep(edep, parentID);
 }

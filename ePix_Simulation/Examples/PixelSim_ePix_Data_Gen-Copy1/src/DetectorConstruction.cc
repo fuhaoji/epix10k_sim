@@ -19,9 +19,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 
     // --- Materials ---
     G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* myMaterial = nist->FindOrBuildMaterial("G4_Si");
-    G4double expTemperature = 333 * kelvin;
-    G4Material* pixel_mat = new G4Material("HotSi",myMaterial->GetDensity(),myMaterial->GetNumberOfElements(),kStateSolid,expTemperature);
+    G4Material* pixel_mat = nist->FindOrBuildMaterial("G4_Si");
 
     // --- World Volume ---
     G4double world_size = 25.0 * cm;

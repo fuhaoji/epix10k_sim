@@ -128,10 +128,24 @@ CMakeFiles/PixelSim.dir/src/EventAction.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/PixelSim.dir/src/EventAction.cc.s"
 	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/EventAction.cc -o CMakeFiles/PixelSim.dir/src/EventAction.cc.s
 
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o: CMakeFiles/PixelSim.dir/flags.make
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/H5ShotWriter.cc
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o: CMakeFiles/PixelSim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o"
+	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o -MF CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o.d -o CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/H5ShotWriter.cc
+
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.i"
+	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/H5ShotWriter.cc > CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.i
+
+CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.s"
+	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/H5ShotWriter.cc -o CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.s
+
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o: CMakeFiles/PixelSim.dir/flags.make
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/PrimaryGeneratorAction.cc
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o: CMakeFiles/PixelSim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o"
 	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o -MF CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o.d -o CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/PrimaryGeneratorAction.cc
 
 CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.i: cmake_force
@@ -145,7 +159,7 @@ CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.s: cmake_force
 CMakeFiles/PixelSim.dir/src/RunAction.cc.o: CMakeFiles/PixelSim.dir/flags.make
 CMakeFiles/PixelSim.dir/src/RunAction.cc.o: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/RunAction.cc
 CMakeFiles/PixelSim.dir/src/RunAction.cc.o: CMakeFiles/PixelSim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/PixelSim.dir/src/RunAction.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/PixelSim.dir/src/RunAction.cc.o"
 	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/PixelSim.dir/src/RunAction.cc.o -MF CMakeFiles/PixelSim.dir/src/RunAction.cc.o.d -o CMakeFiles/PixelSim.dir/src/RunAction.cc.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/RunAction.cc
 
 CMakeFiles/PixelSim.dir/src/RunAction.cc.i: cmake_force
@@ -159,7 +173,7 @@ CMakeFiles/PixelSim.dir/src/RunAction.cc.s: cmake_force
 CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: CMakeFiles/PixelSim.dir/flags.make
 CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/SteppingAction.cc
 CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o: CMakeFiles/PixelSim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o"
 	/sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/bin/x86_64-conda-linux-gnu-c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o -MF CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o.d -o CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o -c /sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/SteppingAction.cc
 
 CMakeFiles/PixelSim.dir/src/SteppingAction.cc.i: cmake_force
@@ -176,6 +190,7 @@ PixelSim_OBJECTS = \
 "CMakeFiles/PixelSim.dir/src/ActionInitialization.cc.o" \
 "CMakeFiles/PixelSim.dir/src/DetectorConstruction.cc.o" \
 "CMakeFiles/PixelSim.dir/src/EventAction.cc.o" \
+"CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o" \
 "CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o" \
 "CMakeFiles/PixelSim.dir/src/RunAction.cc.o" \
 "CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o"
@@ -187,6 +202,7 @@ PixelSim: CMakeFiles/PixelSim.dir/PixelSim.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/ActionInitialization.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/DetectorConstruction.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/EventAction.cc.o
+PixelSim: CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/RunAction.cc.o
 PixelSim: CMakeFiles/PixelSim.dir/src/SteppingAction.cc.o
@@ -243,7 +259,7 @@ PixelSim: /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4global.so
 PixelSim: /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libG4ptl.so.3.0.0
 PixelSim: /sdf/home/d/dhruvshr/miniconda3/envs/ePix_sim/lib/libCLHEP-2.4.7.2.so
 PixelSim: CMakeFiles/PixelSim.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Linking CXX executable PixelSim"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking CXX executable PixelSim"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/PixelSim.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

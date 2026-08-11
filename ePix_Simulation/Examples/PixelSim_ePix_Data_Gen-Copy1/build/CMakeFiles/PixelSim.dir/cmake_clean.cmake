@@ -8,6 +8,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/PixelSim.dir/src/DetectorConstruction.cc.o.d"
   "CMakeFiles/PixelSim.dir/src/EventAction.cc.o"
   "CMakeFiles/PixelSim.dir/src/EventAction.cc.o.d"
+  "CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o"
+  "CMakeFiles/PixelSim.dir/src/H5ShotWriter.cc.o.d"
   "CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o"
   "CMakeFiles/PixelSim.dir/src/PrimaryGeneratorAction.cc.o.d"
   "CMakeFiles/PixelSim.dir/src/RunAction.cc.o"

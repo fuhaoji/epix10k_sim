@@ -4,13 +4,14 @@
 src/
     DetectorConstruction.cc
     EventAction.cc
+    H5ShotWriter.cc
     RunAction.cc
     ActionInitialization.cc
     PrimaryGeneratorAction.cc
     SteppingAction.cc
     .ipynb_checkpoints/
+        H5ShotWriter-checkpoint.cc
         RunAction-checkpoint.cc
-        EventAction-checkpoint.cc
         PrimaryGeneratorAction-checkpoint.cc
         ActionInitialization-checkpoint.cc
         DetectorConstruction-checkpoint.cc
@@ -38,9 +39,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 
     // --- Materials ---
     G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* myMaterial = nist->FindOrBuildMaterial("G4_Si");
-    G4double expTemperature = 333 * kelvin;
-    G4Material* pixel_mat = new G4Material("HotSi",myMaterial->GetDensity(),myMaterial->GetNumberOfElements(),kStateSolid,expTemperature);
+    G4Material* pixel_mat = nist->FindOrBuildMaterial("G4_Si");
 
     // --- World Volume ---
     G4double world_size = 25.0 * cm;
@@ -83,6 +82,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 <file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/EventAction.cc">
 #include "EventAction.hh"
 #include "RunAction.hh"
+
 #include "G4Event.hh"
 #include "G4SystemOfUnits.hh"
 
@@ -113,129 +113,337 @@ void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
     if (parentID == 0) fPrimaryEdep += edep;
 }
 
-void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
-    fRunAction->FillEdepMap(x, y, edepKeV);
+void EventAction::AddEdepHit(G4double x, G4double y, G4double edep) {
+    fRunAction->AddEdep(x, y, edep / keV);
 }
 
 void EventAction::EndOfEventAction(const G4Event*) {
-    if (fTotalEdep <= 0.) return;  // nothing deposited
+    if (fTotalEdep <= 0.) return;  // no signal -> no ground-truth hit
 
-    // Ground-truth entry map: one count per primary electron event.
-    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
-
-    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
-    // 1D histograms — add a similar call here if you want PrimaryEdep
-    // tracked too).
-    fRunAction->AccumulateRunStats(fTotalEdep / keV);
+    // One entry per primary that actually deposited energy.
+    fRunAction->AddEntry(fPrimaryX, fPrimaryY,
+                         fTotalEdep / keV, fPrimaryEdep / keV);
 }
 
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/RunAction.cc">
-#include "RunAction.hh"
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/H5ShotWriter.cc">
+#include "H5ShotWriter.hh"
 
-#include "G4Run.hh"
+#include "hdf5.h"
 
 #include <algorithm>
+#include <iostream>
+
+namespace {
+
+constexpr unsigned kGzipLevel = 4;
+
+void AttrLong(hid_t loc, const char* name, long long v) {
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, H5T_STD_I64LE, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, H5T_NATIVE_LLONG, &v);
+    H5Aclose(a);
+    H5Sclose(s);
+}
+
+void AttrDouble(hid_t loc, const char* name, double v) {
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, H5T_IEEE_F64LE, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, H5T_NATIVE_DOUBLE, &v);
+    H5Aclose(a);
+    H5Sclose(s);
+}
+
+void AttrString(hid_t loc, const char* name, const std::string& v) {
+    hid_t t = H5Tcopy(H5T_C_S1);
+    H5Tset_size(t, v.size() + 1);
+    H5Tset_strpad(t, H5T_STR_NULLTERM);
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, t, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, t, v.c_str());
+    H5Aclose(a);
+    H5Sclose(s);
+    H5Tclose(t);
+}
+
+// Compressed 2D dataset, one chunk = whole image (they are small).
+hid_t Write2D(hid_t file, const char* name, hid_t fileType, hid_t memType,
+              const void* data, hsize_t ny, hsize_t nx) {
+    hsize_t dims[2] = {ny, nx};
+    hid_t space = H5Screate_simple(2, dims, nullptr);
+    hid_t dcpl  = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_chunk(dcpl, 2, dims);
+    H5Pset_shuffle(dcpl);
+    H5Pset_deflate(dcpl, kGzipLevel);
+
+    hid_t dset = H5Dcreate2(file, name, fileType, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    if (dset >= 0) H5Dwrite(dset, memType, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+
+    H5Pclose(dcpl);
+    H5Sclose(space);
+    return dset;  // caller closes
+}
+
+void Write1DFloat(hid_t loc, const char* name, const std::vector<float>& v,
+                  const char* units) {
+    if (v.empty()) return;
+    hsize_t dims[1]  = {v.size()};
+    hsize_t chunk[1] = {std::min<hsize_t>(v.size(), 8192)};
+
+    hid_t space = H5Screate_simple(1, dims, nullptr);
+    hid_t dcpl  = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_chunk(dcpl, 1, chunk);
+    H5Pset_shuffle(dcpl);
+    H5Pset_deflate(dcpl, kGzipLevel);
+
+    hid_t dset = H5Dcreate2(loc, name, H5T_IEEE_F32LE, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    if (dset >= 0) {
+        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, v.data());
+        if (units) AttrString(dset, "units", units);
+        H5Dclose(dset);
+    }
+    H5Pclose(dcpl);
+    H5Sclose(space);
+}
+
+}  // namespace
+
+bool WriteShotH5(const std::string& pathIn, const ShotData& d, bool writeEvents) {
+    std::string path = pathIn;
+    if (path.size() < 3 || path.compare(path.size() - 3, 3, ".h5") != 0) path += ".h5";
+
+    const hsize_t nx = static_cast<hsize_t>(d.nx);
+    const hsize_t ny = static_cast<hsize_t>(d.ny);
+    if (d.edepMap.size() != nx * ny || d.entryMap.size() != nx * ny) {
+        std::cerr << "[H5ShotWriter] map size mismatch, not writing " << path << std::endl;
+        return false;
+    }
+
+    hid_t file = H5Fcreate(path.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+    if (file < 0) {
+        std::cerr << "[H5ShotWriter] could not create " << path << std::endl;
+        return false;
+    }
+
+    hid_t dEdep = Write2D(file, "EdepMap", H5T_IEEE_F32LE, H5T_NATIVE_FLOAT,
+                          d.edepMap.data(), ny, nx);
+    if (dEdep >= 0) {
+        AttrString(dEdep, "units", "keV");
+        AttrString(dEdep, "axes", "y,x");
+        AttrString(dEdep, "role", "input");
+        H5Dclose(dEdep);
+    }
+
+    hid_t dEntry = Write2D(file, "EntryMap", H5T_STD_U16LE, H5T_NATIVE_UINT16,
+                           d.entryMap.data(), ny, nx);
+    if (dEntry >= 0) {
+        AttrString(dEntry, "units", "primary electrons");
+        AttrString(dEntry, "axes", "y,x");
+        AttrString(dEntry, "role", "target");
+        H5Dclose(dEntry);
+    }
+
+    // Run-level metadata on the root group
+    hid_t root = H5Gopen2(file, "/", H5P_DEFAULT);
+    AttrLong(root,   "n_primaries",      d.nPrimaries);
+    AttrLong(root,   "n_entries",        d.nEntries);
+    AttrLong(root,   "seed",             d.seed);
+    AttrLong(root,   "nx",               d.nx);
+    AttrLong(root,   "ny",               d.ny);
+    AttrDouble(root, "pixel_pitch_x_um", d.pitchXum);
+    AttrDouble(root, "pixel_pitch_y_um", d.pitchYum);
+    AttrDouble(root, "total_edep_keV",   d.totalEdepKeV);
+    AttrDouble(root, "beam_energy_MeV",  d.beamEnergyMeV);
+    AttrString(root, "label",            d.label);
+    AttrString(root, "format_version",   "1");
+    H5Gclose(root);
+
+    if (writeEvents && !d.x0.empty()) {
+        hid_t grp = H5Gcreate2(file, "events", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+        if (grp >= 0) {
+            Write1DFloat(grp, "x0",           d.x0,       "mm");
+            Write1DFloat(grp, "y0",           d.y0,       "mm");
+            Write1DFloat(grp, "edep_total",   d.edepTot,  "keV");
+            Write1DFloat(grp, "edep_primary", d.edepPrim, "keV");
+            H5Gclose(grp);
+        }
+    }
+
+    H5Fclose(file);
+    return true;
+}
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/RunAction.cc">
+#include "RunAction.hh"
+#include "DetectorConstruction.hh"
+#include "H5ShotWriter.hh"
+
+#include "G4AutoLock.hh"
+#include "G4GenericMessenger.hh"
+#include "G4Run.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4Threading.hh"
+#include "Randomize.hh"
+
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 
-#include <hdf5.h>
+namespace {
 
-RunAction::RunAction()
-    : G4UserRunAction(), fFileName("sim_output")
-{
-    // Reproduces the old "/analysis/setFileName <name>" macro command so
-    // existing run macros (sparse_sims.sh) don't need to change.
-    fMessenger = std::make_unique<G4GenericMessenger>(
-        this, "/analysis/", "Output file control");
-    fMessenger->DeclareMethod(
-        "setFileName", &RunAction::SetFileName,
-        "Base name for the per-run HDF5 output file (writes <name>.h5)");
+// ---- geometry, taken straight from DetectorConstruction ----------------
+constexpr G4int kNX = DetectorConstruction::kNPixelsX;   // 352
+constexpr G4int kNY = DetectorConstruction::kNPixelsY;   // 384
+
+// ---- output configuration, driven by /h5/... macro commands -----------
+struct H5Config {
+    G4String fileName    = "";     // full path, ".h5" appended if missing
+    G4String label       = "";     // free tag, e.g. the electron count
+    G4bool   storeEvents = false;   // per-event ground-truth positions
+};
+H5Config gCfg;
+G4GenericMessenger* gMessenger = nullptr;
+
+// ---- cross-thread accumulation (harmless no-op in sequential mode) ----
+G4Mutex gMergeMutex = G4MUTEX_INITIALIZER;
+std::vector<float>    gEdepMap;
+std::vector<uint16_t> gEntryMap;
+std::vector<float>    gX0, gY0, gEdepTot, gEdepPrim;
+G4double              gTotalEdepKeV = 0.;
+
+void ResetGlobal() {
+    G4AutoLock lock(&gMergeMutex);
+    gEdepMap.assign(kNX * kNY, 0.f);
+    gEntryMap.assign(kNX * kNY, 0);
+    gX0.clear(); gY0.clear(); gEdepTot.clear(); gEdepPrim.clear();
+    gTotalEdepKeV = 0.;
 }
 
-RunAction::~RunAction() = default;
+}  // namespace
 
-G4int RunAction::BinX(G4double x_mm) const {
-    G4int ix = static_cast<G4int>(std::floor((x_mm + kHalfX) / kPitchX));
-    return std::clamp(ix, 0, kNX - 1);
+RunAction::RunAction() : G4UserRunAction() {
+    // Create the messenger once, on the master/sequential thread only,
+    // otherwise MT worker threads would re-register the same commands.
+    if (!G4Threading::IsWorkerThread() && gMessenger == nullptr) {
+        gMessenger = new G4GenericMessenger(&gCfg, "/h5/", "HDF5 shot output");
+        gMessenger->DeclareProperty("fileName", gCfg.fileName,
+                                    "Output .h5 path for this run");
+        gMessenger->DeclareProperty("label", gCfg.label,
+                                    "Free-form tag stored as an attribute");
+        gMessenger->DeclareProperty("storeEvents", gCfg.storeEvents,
+                                    "Also store per-event primary positions");
+    }
+    ClearLocal();
 }
 
-G4int RunAction::BinY(G4double y_mm) const {
-    G4int iy = static_cast<G4int>(std::floor((y_mm + kHalfY) / kPitchY));
-    return std::clamp(iy, 0, kNY - 1);
+RunAction::~RunAction() {}
+
+void RunAction::ClearLocal() {
+    fEdepMap.assign(kNX * kNY, 0.f);
+    fEntryMap.assign(kNX * kNY, 0);
+    fX0.clear(); fY0.clear(); fEdepTot.clear(); fEdepPrim.clear();
+    fTotalEdepKeV = 0.;
+}
+
+G4int RunAction::PixelIndex(G4double x, G4double y) const {
+    const G4double pitchX = DetectorConstruction::kPixelPitchX * um;
+    const G4double pitchY = DetectorConstruction::kPixelPitchY * um;
+    const G4double halfX  = 0.5 * kNX * pitchX;
+    const G4double halfY  = 0.5 * kNY * pitchY;
+
+    const G4int ix = static_cast<G4int>(std::floor((x + halfX) / pitchX));
+    const G4int iy = static_cast<G4int>(std::floor((y + halfY) / pitchY));
+    if (ix < 0 || ix >= kNX || iy < 0 || iy >= kNY) return -1;
+    return iy * kNX + ix;   // row-major (ny, nx)
+}
+
+void RunAction::AddEdep(G4double x, G4double y, G4double edepKeV) {
+    const G4int idx = PixelIndex(x, y);
+    if (idx < 0) return;
+    fEdepMap[idx] += static_cast<float>(edepKeV);
+    fTotalEdepKeV += edepKeV;
+}
+
+void RunAction::AddEntry(G4double x, G4double y,
+                         G4double totalEdepKeV, G4double primaryEdepKeV) {
+    const G4int idx = PixelIndex(x, y);
+    if (idx >= 0 && fEntryMap[idx] < 65535) fEntryMap[idx] += 1;
+
+    if (gCfg.storeEvents) {
+        fX0.push_back(static_cast<float>(x / mm));
+        fY0.push_back(static_cast<float>(y / mm));
+        fEdepTot.push_back(static_cast<float>(totalEdepKeV));
+        fEdepPrim.push_back(static_cast<float>(primaryEdepKeV));
+    }
 }
 
 void RunAction::BeginOfRunAction(const G4Run*) {
-    fEdepMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
-    fEntryMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
-    fRunTotalEdepKeV = 0.;
-    fRunEventCount = 0;
+    if (IsMaster()) ResetGlobal();
+    ClearLocal();
 }
 
-void RunAction::FillEdepMap(G4double x_mm, G4double y_mm, G4double edepKeV) {
-    const G4int ix = BinX(x_mm);
-    const G4int iy = BinY(y_mm);
-    fEdepMap[static_cast<size_t>(ix) * kNY + iy] += static_cast<float>(edepKeV);
-}
-
-void RunAction::FillEntryMap(G4double x_mm, G4double y_mm) {
-    const G4int ix = BinX(x_mm);
-    const G4int iy = BinY(y_mm);
-    fEntryMap[static_cast<size_t>(ix) * kNY + iy] += 1.0f;
-}
-
-void RunAction::AccumulateRunStats(G4double totalEdepKeV) {
-    fRunTotalEdepKeV += totalEdepKeV;
-    fRunEventCount += 1;
-}
-
-void RunAction::WriteHDF5() const {
-    G4String outName = fFileName.empty() ? G4String("sim_output") : fFileName;
-    outName += ".h5";
-
-    const hid_t file = H5Fcreate(outName.c_str(), H5F_ACC_TRUNC,
-                                  H5P_DEFAULT, H5P_DEFAULT);
-    if (file < 0) {
-        G4cerr << "RunAction::WriteHDF5 - failed to create '" << outName
-               << "'" << G4endl;
-        return;
+void RunAction::EndOfRunAction(const G4Run* run) {
+    // Merge this thread's contribution into the shared arrays.
+    {
+        G4AutoLock lock(&gMergeMutex);
+        for (size_t i = 0; i < fEdepMap.size(); ++i) {
+            gEdepMap[i]  += fEdepMap[i];
+            const G4int sum = gEntryMap[i] + fEntryMap[i];
+            gEntryMap[i] = static_cast<uint16_t>(sum > 65535 ? 65535 : sum);
+        }
+        gX0.insert(gX0.end(), fX0.begin(), fX0.end());
+        gY0.insert(gY0.end(), fY0.begin(), fY0.end());
+        gEdepTot.insert(gEdepTot.end(), fEdepTot.begin(), fEdepTot.end());
+        gEdepPrim.insert(gEdepPrim.end(), fEdepPrim.begin(), fEdepPrim.end());
+        gTotalEdepKeV += fTotalEdepKeV;
     }
 
-    const hsize_t dims[2] = { static_cast<hsize_t>(kNX), static_cast<hsize_t>(kNY) };
+    if (!IsMaster()) return;  // only the master (or the sequential run) writes
 
-    auto writeMap = [&](const char* name, const std::vector<float>& data) {
-        const hid_t space = H5Screate_simple(2, dims, nullptr);
-        const hid_t dset  = H5Dcreate2(file, name, H5T_NATIVE_FLOAT, space,
-                                        H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data.data());
-        H5Dclose(dset);
-        H5Sclose(space);
-    };
+    G4String out = gCfg.fileName;
+    if (out.empty()) {
+        const char* env = std::getenv("PIXELSIM_H5_OUT");
+        out = env ? G4String(env) : G4String("shot");
+    }
 
-    // EdepMap: noisy detector-response input (keV per pixel)
-    writeMap("EdepMap", fEdepMap);
-    // EntryMap: clean ground-truth primary-electron entry positions
-    writeMap("EntryMap", fEntryMap);
+    ShotData d;
+    d.nx            = kNX;
+    d.ny            = kNY;
+    d.pitchXum      = DetectorConstruction::kPixelPitchX;
+    d.pitchYum      = DetectorConstruction::kPixelPitchY;
+    d.nPrimaries    = run ? run->GetNumberOfEvent() : 0;
+    d.seed          = static_cast<long>(CLHEP::HepRandom::getTheSeed());
+    d.label         = gCfg.label;
+    d.beamEnergyMeV = 3.12;
 
-    // A couple of lightweight scalar attributes for QC / bookkeeping.
-    auto writeScalarAttr = [&](const char* name, hid_t type, const void* value) {
-        const hid_t aspace = H5Screate(H5S_SCALAR);
-        const hid_t attr = H5Acreate2(file, name, type, aspace,
-                                       H5P_DEFAULT, H5P_DEFAULT);
-        H5Awrite(attr, type, value);
-        H5Aclose(attr);
-        H5Sclose(aspace);
-    };
-    writeScalarAttr("n_events", H5T_NATIVE_INT, &fRunEventCount);
-    writeScalarAttr("total_edep_keV", H5T_NATIVE_DOUBLE, &fRunTotalEdepKeV);
+    {
+        G4AutoLock lock(&gMergeMutex);
+        d.edepMap      = gEdepMap;
+        d.entryMap     = gEntryMap;
+        d.x0           = gX0;
+        d.y0           = gY0;
+        d.edepTot      = gEdepTot;
+        d.edepPrim     = gEdepPrim;
+        d.totalEdepKeV = gTotalEdepKeV;
+    }
 
-    H5Fclose(file);
+    if (gCfg.storeEvents) {
+        d.nEntries = static_cast<long>(d.x0.size());
+    } else {
+        long n = 0;
+        for (auto v : d.entryMap) n += v;
+        d.nEntries = n;   // pixel counts; loses primaries that landed off-sensor
+    }
+
+    if (WriteShotH5(out, d, gCfg.storeEvents)) {
+        G4cout << "[RunAction] wrote " << out
+               << "  primaries=" << d.nPrimaries
+               << "  entries="   << d.nEntries
+               << "  Edep="      << d.totalEdepKeV << " keV" << G4endl;
+    }
 }
-
-void RunAction::EndOfRunAction(const G4Run*) {
-    WriteHDF5();
-}
-
 </file>
 
 <file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/ActionInitialization.cc">
@@ -339,173 +547,333 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
     G4ThreeVector postPos = step->GetPostStepPoint()->GetPosition();
     G4ThreeVector midPos  = 0.5 * (prePos + postPos);
 
-    // Fill the 2D energy deposition map directly (no buffering, no
-    // G4AnalysisManager — goes straight into RunAction's in-memory array).
-    fEventAction->FillEdepMap(midPos.x(), midPos.y(), edep / keV);
+    // Straight into the in-memory EdepMap (converted to keV downstream)
+    fEventAction->AddEdepHit(midPos.x(), midPos.y(), edep);
 
-    // Accumulate event-level totals for QC stats
+    // Accumulate event-level totals
     G4int parentID = step->GetTrack()->GetParentID();
     fEventAction->AccumulateEdep(edep, parentID);
 }
 
 </file>
 
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/RunAction-checkpoint.cc">
-#include "RunAction.hh"
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/H5ShotWriter-checkpoint.cc">
+#include "H5ShotWriter.hh"
 
-#include "G4Run.hh"
+#include "hdf5.h"
 
 #include <algorithm>
+#include <iostream>
+
+namespace {
+
+constexpr unsigned kGzipLevel = 4;
+
+void AttrLong(hid_t loc, const char* name, long long v) {
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, H5T_STD_I64LE, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, H5T_NATIVE_LLONG, &v);
+    H5Aclose(a);
+    H5Sclose(s);
+}
+
+void AttrDouble(hid_t loc, const char* name, double v) {
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, H5T_IEEE_F64LE, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, H5T_NATIVE_DOUBLE, &v);
+    H5Aclose(a);
+    H5Sclose(s);
+}
+
+void AttrString(hid_t loc, const char* name, const std::string& v) {
+    hid_t t = H5Tcopy(H5T_C_S1);
+    H5Tset_size(t, v.size() + 1);
+    H5Tset_strpad(t, H5T_STR_NULLTERM);
+    hid_t s = H5Screate(H5S_SCALAR);
+    hid_t a = H5Acreate2(loc, name, t, s, H5P_DEFAULT, H5P_DEFAULT);
+    H5Awrite(a, t, v.c_str());
+    H5Aclose(a);
+    H5Sclose(s);
+    H5Tclose(t);
+}
+
+// Compressed 2D dataset, one chunk = whole image (they are small).
+hid_t Write2D(hid_t file, const char* name, hid_t fileType, hid_t memType,
+              const void* data, hsize_t ny, hsize_t nx) {
+    hsize_t dims[2] = {ny, nx};
+    hid_t space = H5Screate_simple(2, dims, nullptr);
+    hid_t dcpl  = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_chunk(dcpl, 2, dims);
+    H5Pset_shuffle(dcpl);
+    H5Pset_deflate(dcpl, kGzipLevel);
+
+    hid_t dset = H5Dcreate2(file, name, fileType, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    if (dset >= 0) H5Dwrite(dset, memType, H5S_ALL, H5S_ALL, H5P_DEFAULT, data);
+
+    H5Pclose(dcpl);
+    H5Sclose(space);
+    return dset;  // caller closes
+}
+
+void Write1DFloat(hid_t loc, const char* name, const std::vector<float>& v,
+                  const char* units) {
+    if (v.empty()) return;
+    hsize_t dims[1]  = {v.size()};
+    hsize_t chunk[1] = {std::min<hsize_t>(v.size(), 8192)};
+
+    hid_t space = H5Screate_simple(1, dims, nullptr);
+    hid_t dcpl  = H5Pcreate(H5P_DATASET_CREATE);
+    H5Pset_chunk(dcpl, 1, chunk);
+    H5Pset_shuffle(dcpl);
+    H5Pset_deflate(dcpl, kGzipLevel);
+
+    hid_t dset = H5Dcreate2(loc, name, H5T_IEEE_F32LE, space, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+    if (dset >= 0) {
+        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, v.data());
+        if (units) AttrString(dset, "units", units);
+        H5Dclose(dset);
+    }
+    H5Pclose(dcpl);
+    H5Sclose(space);
+}
+
+}  // namespace
+
+bool WriteShotH5(const std::string& pathIn, const ShotData& d, bool writeEvents) {
+    std::string path = pathIn;
+    if (path.size() < 3 || path.compare(path.size() - 3, 3, ".h5") != 0) path += ".h5";
+
+    const hsize_t nx = static_cast<hsize_t>(d.nx);
+    const hsize_t ny = static_cast<hsize_t>(d.ny);
+    if (d.edepMap.size() != nx * ny || d.entryMap.size() != nx * ny) {
+        std::cerr << "[H5ShotWriter] map size mismatch, not writing " << path << std::endl;
+        return false;
+    }
+
+    hid_t file = H5Fcreate(path.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+    if (file < 0) {
+        std::cerr << "[H5ShotWriter] could not create " << path << std::endl;
+        return false;
+    }
+
+    hid_t dEdep = Write2D(file, "EdepMap", H5T_IEEE_F32LE, H5T_NATIVE_FLOAT,
+                          d.edepMap.data(), ny, nx);
+    if (dEdep >= 0) {
+        AttrString(dEdep, "units", "keV");
+        AttrString(dEdep, "axes", "y,x");
+        AttrString(dEdep, "role", "input");
+        H5Dclose(dEdep);
+    }
+
+    hid_t dEntry = Write2D(file, "EntryMap", H5T_STD_U16LE, H5T_NATIVE_UINT16,
+                           d.entryMap.data(), ny, nx);
+    if (dEntry >= 0) {
+        AttrString(dEntry, "units", "primary electrons");
+        AttrString(dEntry, "axes", "y,x");
+        AttrString(dEntry, "role", "target");
+        H5Dclose(dEntry);
+    }
+
+    // Run-level metadata on the root group
+    hid_t root = H5Gopen2(file, "/", H5P_DEFAULT);
+    AttrLong(root,   "n_primaries",      d.nPrimaries);
+    AttrLong(root,   "n_entries",        d.nEntries);
+    AttrLong(root,   "seed",             d.seed);
+    AttrLong(root,   "nx",               d.nx);
+    AttrLong(root,   "ny",               d.ny);
+    AttrDouble(root, "pixel_pitch_x_um", d.pitchXum);
+    AttrDouble(root, "pixel_pitch_y_um", d.pitchYum);
+    AttrDouble(root, "total_edep_keV",   d.totalEdepKeV);
+    AttrDouble(root, "beam_energy_MeV",  d.beamEnergyMeV);
+    AttrString(root, "label",            d.label);
+    AttrString(root, "format_version",   "1");
+    H5Gclose(root);
+
+    if (writeEvents && !d.x0.empty()) {
+        hid_t grp = H5Gcreate2(file, "events", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+        if (grp >= 0) {
+            Write1DFloat(grp, "x0",           d.x0,       "mm");
+            Write1DFloat(grp, "y0",           d.y0,       "mm");
+            Write1DFloat(grp, "edep_total",   d.edepTot,  "keV");
+            Write1DFloat(grp, "edep_primary", d.edepPrim, "keV");
+            H5Gclose(grp);
+        }
+    }
+
+    H5Fclose(file);
+    return true;
+}
+</file>
+
+<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/RunAction-checkpoint.cc">
+#include "RunAction.hh"
+#include "DetectorConstruction.hh"
+#include "H5ShotWriter.hh"
+
+#include "G4AutoLock.hh"
+#include "G4GenericMessenger.hh"
+#include "G4Run.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4Threading.hh"
+#include "Randomize.hh"
+
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 
-#include <hdf5.h>
+namespace {
 
-RunAction::RunAction()
-    : G4UserRunAction(), fFileName("sim_output")
-{
-    // Reproduces the old "/analysis/setFileName <name>" macro command so
-    // existing run macros (sparse_sims.sh) don't need to change.
-    fMessenger = std::make_unique<G4GenericMessenger>(
-        this, "/analysis/", "Output file control");
-    fMessenger->DeclareMethod(
-        "setFileName", &RunAction::SetFileName,
-        "Base name for the per-run HDF5 output file (writes <name>.h5)");
+// ---- geometry, taken straight from DetectorConstruction ----------------
+constexpr G4int kNX = DetectorConstruction::kNPixelsX;   // 352
+constexpr G4int kNY = DetectorConstruction::kNPixelsY;   // 384
+
+// ---- output configuration, driven by /h5/... macro commands -----------
+struct H5Config {
+    G4String fileName    = "";     // full path, ".h5" appended if missing
+    G4String label       = "";     // free tag, e.g. the electron count
+    G4bool   storeEvents = false;   // per-event ground-truth positions
+};
+H5Config gCfg;
+G4GenericMessenger* gMessenger = nullptr;
+
+// ---- cross-thread accumulation (harmless no-op in sequential mode) ----
+G4Mutex gMergeMutex = G4MUTEX_INITIALIZER;
+std::vector<float>    gEdepMap;
+std::vector<uint16_t> gEntryMap;
+std::vector<float>    gX0, gY0, gEdepTot, gEdepPrim;
+G4double              gTotalEdepKeV = 0.;
+
+void ResetGlobal() {
+    G4AutoLock lock(&gMergeMutex);
+    gEdepMap.assign(kNX * kNY, 0.f);
+    gEntryMap.assign(kNX * kNY, 0);
+    gX0.clear(); gY0.clear(); gEdepTot.clear(); gEdepPrim.clear();
+    gTotalEdepKeV = 0.;
 }
 
-RunAction::~RunAction() = default;
+}  // namespace
 
-G4int RunAction::BinX(G4double x_mm) const {
-    G4int ix = static_cast<G4int>(std::floor((x_mm + kHalfX) / kPitchX));
-    return std::clamp(ix, 0, kNX - 1);
+RunAction::RunAction() : G4UserRunAction() {
+    // Create the messenger once, on the master/sequential thread only,
+    // otherwise MT worker threads would re-register the same commands.
+    if (!G4Threading::IsWorkerThread() && gMessenger == nullptr) {
+        gMessenger = new G4GenericMessenger(&gCfg, "/h5/", "HDF5 shot output");
+        gMessenger->DeclareProperty("fileName", gCfg.fileName,
+                                    "Output .h5 path for this run");
+        gMessenger->DeclareProperty("label", gCfg.label,
+                                    "Free-form tag stored as an attribute");
+        gMessenger->DeclareProperty("storeEvents", gCfg.storeEvents,
+                                    "Also store per-event primary positions");
+    }
+    ClearLocal();
 }
 
-G4int RunAction::BinY(G4double y_mm) const {
-    G4int iy = static_cast<G4int>(std::floor((y_mm + kHalfY) / kPitchY));
-    return std::clamp(iy, 0, kNY - 1);
+RunAction::~RunAction() {}
+
+void RunAction::ClearLocal() {
+    fEdepMap.assign(kNX * kNY, 0.f);
+    fEntryMap.assign(kNX * kNY, 0);
+    fX0.clear(); fY0.clear(); fEdepTot.clear(); fEdepPrim.clear();
+    fTotalEdepKeV = 0.;
+}
+
+G4int RunAction::PixelIndex(G4double x, G4double y) const {
+    const G4double pitchX = DetectorConstruction::kPixelPitchX * um;
+    const G4double pitchY = DetectorConstruction::kPixelPitchY * um;
+    const G4double halfX  = 0.5 * kNX * pitchX;
+    const G4double halfY  = 0.5 * kNY * pitchY;
+
+    const G4int ix = static_cast<G4int>(std::floor((x + halfX) / pitchX));
+    const G4int iy = static_cast<G4int>(std::floor((y + halfY) / pitchY));
+    if (ix < 0 || ix >= kNX || iy < 0 || iy >= kNY) return -1;
+    return iy * kNX + ix;   // row-major (ny, nx)
+}
+
+void RunAction::AddEdep(G4double x, G4double y, G4double edepKeV) {
+    const G4int idx = PixelIndex(x, y);
+    if (idx < 0) return;
+    fEdepMap[idx] += static_cast<float>(edepKeV);
+    fTotalEdepKeV += edepKeV;
+}
+
+void RunAction::AddEntry(G4double x, G4double y,
+                         G4double totalEdepKeV, G4double primaryEdepKeV) {
+    const G4int idx = PixelIndex(x, y);
+    if (idx >= 0 && fEntryMap[idx] < 65535) fEntryMap[idx] += 1;
+
+    if (gCfg.storeEvents) {
+        fX0.push_back(static_cast<float>(x / mm));
+        fY0.push_back(static_cast<float>(y / mm));
+        fEdepTot.push_back(static_cast<float>(totalEdepKeV));
+        fEdepPrim.push_back(static_cast<float>(primaryEdepKeV));
+    }
 }
 
 void RunAction::BeginOfRunAction(const G4Run*) {
-    fEdepMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
-    fEntryMap.assign(static_cast<size_t>(kNX) * kNY, 0.0f);
-    fRunTotalEdepKeV = 0.;
-    fRunEventCount = 0;
+    if (IsMaster()) ResetGlobal();
+    ClearLocal();
 }
 
-void RunAction::FillEdepMap(G4double x_mm, G4double y_mm, G4double edepKeV) {
-    const G4int ix = BinX(x_mm);
-    const G4int iy = BinY(y_mm);
-    fEdepMap[static_cast<size_t>(ix) * kNY + iy] += static_cast<float>(edepKeV);
-}
-
-void RunAction::FillEntryMap(G4double x_mm, G4double y_mm) {
-    const G4int ix = BinX(x_mm);
-    const G4int iy = BinY(y_mm);
-    fEntryMap[static_cast<size_t>(ix) * kNY + iy] += 1.0f;
-}
-
-void RunAction::AccumulateRunStats(G4double totalEdepKeV) {
-    fRunTotalEdepKeV += totalEdepKeV;
-    fRunEventCount += 1;
-}
-
-void RunAction::WriteHDF5() const {
-    G4String outName = fFileName.empty() ? G4String("sim_output") : fFileName;
-    outName += ".h5";
-
-    const hid_t file = H5Fcreate(outName.c_str(), H5F_ACC_TRUNC,
-                                  H5P_DEFAULT, H5P_DEFAULT);
-    if (file < 0) {
-        G4cerr << "RunAction::WriteHDF5 - failed to create '" << outName
-               << "'" << G4endl;
-        return;
+void RunAction::EndOfRunAction(const G4Run* run) {
+    // Merge this thread's contribution into the shared arrays.
+    {
+        G4AutoLock lock(&gMergeMutex);
+        for (size_t i = 0; i < fEdepMap.size(); ++i) {
+            gEdepMap[i]  += fEdepMap[i];
+            const G4int sum = gEntryMap[i] + fEntryMap[i];
+            gEntryMap[i] = static_cast<uint16_t>(sum > 65535 ? 65535 : sum);
+        }
+        gX0.insert(gX0.end(), fX0.begin(), fX0.end());
+        gY0.insert(gY0.end(), fY0.begin(), fY0.end());
+        gEdepTot.insert(gEdepTot.end(), fEdepTot.begin(), fEdepTot.end());
+        gEdepPrim.insert(gEdepPrim.end(), fEdepPrim.begin(), fEdepPrim.end());
+        gTotalEdepKeV += fTotalEdepKeV;
     }
 
-    const hsize_t dims[2] = { static_cast<hsize_t>(kNX), static_cast<hsize_t>(kNY) };
+    if (!IsMaster()) return;  // only the master (or the sequential run) writes
 
-    auto writeMap = [&](const char* name, const std::vector<float>& data) {
-        const hid_t space = H5Screate_simple(2, dims, nullptr);
-        const hid_t dset  = H5Dcreate2(file, name, H5T_NATIVE_FLOAT, space,
-                                        H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-        H5Dwrite(dset, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, data.data());
-        H5Dclose(dset);
-        H5Sclose(space);
-    };
+    G4String out = gCfg.fileName;
+    if (out.empty()) {
+        const char* env = std::getenv("PIXELSIM_H5_OUT");
+        out = env ? G4String(env) : G4String("shot");
+    }
 
-    // EdepMap: noisy detector-response input (keV per pixel)
-    writeMap("EdepMap", fEdepMap);
-    // EntryMap: clean ground-truth primary-electron entry positions
-    writeMap("EntryMap", fEntryMap);
+    ShotData d;
+    d.nx            = kNX;
+    d.ny            = kNY;
+    d.pitchXum      = DetectorConstruction::kPixelPitchX;
+    d.pitchYum      = DetectorConstruction::kPixelPitchY;
+    d.nPrimaries    = run ? run->GetNumberOfEvent() : 0;
+    d.seed          = static_cast<long>(CLHEP::HepRandom::getTheSeed());
+    d.label         = gCfg.label;
+    d.beamEnergyMeV = 3.12;
 
-    // A couple of lightweight scalar attributes for QC / bookkeeping.
-    auto writeScalarAttr = [&](const char* name, hid_t type, const void* value) {
-        const hid_t aspace = H5Screate(H5S_SCALAR);
-        const hid_t attr = H5Acreate2(file, name, type, aspace,
-                                       H5P_DEFAULT, H5P_DEFAULT);
-        H5Awrite(attr, type, value);
-        H5Aclose(attr);
-        H5Sclose(aspace);
-    };
-    writeScalarAttr("n_events", H5T_NATIVE_INT, &fRunEventCount);
-    writeScalarAttr("total_edep_keV", H5T_NATIVE_DOUBLE, &fRunTotalEdepKeV);
+    {
+        G4AutoLock lock(&gMergeMutex);
+        d.edepMap      = gEdepMap;
+        d.entryMap     = gEntryMap;
+        d.x0           = gX0;
+        d.y0           = gY0;
+        d.edepTot      = gEdepTot;
+        d.edepPrim     = gEdepPrim;
+        d.totalEdepKeV = gTotalEdepKeV;
+    }
 
-    H5Fclose(file);
+    if (gCfg.storeEvents) {
+        d.nEntries = static_cast<long>(d.x0.size());
+    } else {
+        long n = 0;
+        for (auto v : d.entryMap) n += v;
+        d.nEntries = n;   // pixel counts; loses primaries that landed off-sensor
+    }
+
+    if (WriteShotH5(out, d, gCfg.storeEvents)) {
+        G4cout << "[RunAction] wrote " << out
+               << "  primaries=" << d.nPrimaries
+               << "  entries="   << d.nEntries
+               << "  Edep="      << d.totalEdepKeV << " keV" << G4endl;
+    }
 }
-
-void RunAction::EndOfRunAction(const G4Run*) {
-    WriteHDF5();
-}
-
-</file>
-
-<file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/EventAction-checkpoint.cc">
-#include "EventAction.hh"
-#include "RunAction.hh"
-#include "G4Event.hh"
-#include "G4SystemOfUnits.hh"
-
-EventAction::EventAction(RunAction* runAction)
-    : G4UserEventAction(),
-      fRunAction(runAction),
-      fTotalEdep(0.), fPrimaryEdep(0.),
-      fPrimaryX(0.), fPrimaryY(0.), fPrimaryZ(0.), fPrimaryE(0.)
-{}
-
-EventAction::~EventAction() {}
-
-void EventAction::BeginOfEventAction(const G4Event*) {
-    fTotalEdep = 0.;
-    fPrimaryEdep = 0.;
-}
-
-void EventAction::SetPrimaryPosition(G4double x, G4double y, G4double z) {
-    fPrimaryX = x; fPrimaryY = y; fPrimaryZ = z;
-}
-
-void EventAction::SetPrimaryEnergy(G4double e) {
-    fPrimaryE = e;
-}
-
-void EventAction::AccumulateEdep(G4double edep, G4int parentID) {
-    fTotalEdep += edep;
-    if (parentID == 0) fPrimaryEdep += edep;
-}
-
-void EventAction::FillEdepMap(G4double x, G4double y, G4double edepKeV) {
-    fRunAction->FillEdepMap(x, y, edepKeV);
-}
-
-void EventAction::EndOfEventAction(const G4Event*) {
-    if (fTotalEdep <= 0.) return;  // nothing deposited
-
-    // Ground-truth entry map: one count per primary electron event.
-    fRunAction->FillEntryMap(fPrimaryX, fPrimaryY);
-
-    // Lightweight per-run QC stats (replaces the old TotalEdep/PrimaryEdep
-    // 1D histograms — add a similar call here if you want PrimaryEdep
-    // tracked too).
-    fRunAction->AccumulateRunStats(fTotalEdep / keV);
-}
-
 </file>
 
 <file path="/sdf/home/d/dhruvshr/SULI2026/ePix_Simulation/Examples/PixelSim_ePix_Data_Gen-Copy1/src/.ipynb_checkpoints/PrimaryGeneratorAction-checkpoint.cc">
@@ -602,9 +970,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 
     // --- Materials ---
     G4Material* world_mat = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* myMaterial = nist->FindOrBuildMaterial("G4_Si");
-    G4double expTemperature = 333 * kelvin;
-    G4Material* pixel_mat = new G4Material("HotSi",myMaterial->GetDensity(),myMaterial->GetNumberOfElements(),kStateSolid,expTemperature);
+    G4Material* pixel_mat = nist->FindOrBuildMaterial("G4_Si");
 
     // --- World Volume ---
     G4double world_size = 25.0 * cm;

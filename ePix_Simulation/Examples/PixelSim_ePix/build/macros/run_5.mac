@@ -1,4 +1,0 @@
-/run/initialize
-/run/setCut 1 um
-/analysis/setFileName ../outputs/sparse_sim_run_005
-/run/beamOn 2500
